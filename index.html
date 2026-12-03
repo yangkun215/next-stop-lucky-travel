@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f2efe5" />
+    <meta
+      name="description"
+      content="下一站·上上签：从全国 36 座精选城市中随机抽一座，查看城市简介、景点排名、双日旅行线路和美食推荐。"
+    />
+    <meta property="og:title" content="下一站 · 上上签" />
+    <meta
+      property="og:description"
+      content="别做攻略了，先抽一座城。全国 36 座精选旅行城市随机出发。"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="下一站" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>下一站 · 上上签｜随机旅行城市</title>
+  </head>
+  <body>
+    <div class="page-noise" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="下一站上上签首页">
+        <span class="brand-mark">签</span>
+        <span class="brand-copy">
+          <strong>下一站</strong>
+          <small>LUCKY CITY</small>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <span class="city-counter">
+          <strong>36</strong>
+          <span>座精选城市<br />7 大区域</span>
+        </span>
+        <button class="install-button" id="installButton" type="button" hidden>
+          安装到桌面
+          <span aria-hidden="true">↗</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> RANDOM TRAVEL GENERATOR</p>
+          <h1 id="heroTitle">
+            今天，<br />
+            <span class="hero-highlight">去哪座城？</span>
+          </h1>
+          <p class="hero-intro">
+            不刷攻略，不纠结目的地。把下一段旅程交给一点随机，
+            抽中就走，顺便收获一份认真做完的城市攻略。
+          </p>
+
+          <div class="region-panel" aria-labelledby="regionLabel">
+            <div class="region-heading">
+              <span id="regionLabel">从哪里开始抽？</span>
+              <span class="region-result" id="regionResult">全国 36 城</span>
+            </div>
+            <div class="region-list" id="regionList" role="group" aria-label="选择抽取区域"></div>
+          </div>
+        </div>
+
+        <div class="draw-stage">
+          <div class="stage-doodle doodle-star" aria-hidden="true">✦</div>
+          <div class="stage-doodle doodle-arrow" aria-hidden="true">↘</div>
+          <div class="draw-card" id="drawCard">
+            <div class="draw-card-top">
+              <span>DRAW A CITY</span>
+              <span>NO. 001–036</span>
+            </div>
+            <div class="draw-card-screen">
+              <span class="screen-label">本次签面</span>
+              <strong id="drawCityName">未知目的地</strong>
+              <span class="screen-sub" id="drawCitySub">36 座好城，等你翻牌</span>
+            </div>
+            <div class="draw-card-ticket" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <button class="draw-button" id="drawButton" type="button">
+              <span class="button-label">抽一座城市</span>
+              <span class="button-icon" aria-hidden="true">↗</span>
+            </button>
+            <p class="draw-note">同一区域连续抽取，不会马上重复</p>
+          </div>
+          <div class="sticker sticker-red">说走就走</div>
+          <div class="sticker sticker-lime">宝藏城市</div>
+        </div>
+      </section>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+          <span>北京</span><b>✦</b><span>泉州</span><b>✦</b><span>敦煌</span><b>✦</b>
+          <span>延吉</span><b>✦</b><span>芜湖</span><b>✦</b><span>大理</span><b>✦</b>
+          <span>北京</span><b>✦</b><span>泉州</span><b>✦</b><span>敦煌</span><b>✦</b>
+          <span>延吉</span><b>✦</b><span>芜湖</span><b>✦</b><span>大理</span><b>✦</b>
+        </div>
+      </div>
+
+      <section class="city-result" id="cityResult" aria-live="polite" hidden>
+        <article class="city-hero" id="cityHero"></article>
+
+        <div class="city-content">
+          <section class="section verdict-section" aria-labelledby="verdictTitle">
+            <div class="section-heading">
+              <p class="section-kicker">THE VERDICT</p>
+              <h2 id="verdictTitle">到底值不值得去？</h2>
+            </div>
+            <div id="verdictContent"></div>
+          </section>
+
+          <section class="section attractions-section" aria-labelledby="attractionsTitle">
+            <div class="section-heading section-heading-row">
+              <div>
+                <p class="section-kicker">EDITOR'S TOP 5</p>
+                <h2 id="attractionsTitle">先去这 5 个地方</h2>
+              </div>
+              <p class="ranking-note">
+                排名依据代表性、独特性、可游性和交通便利度，属于编辑推荐。
+              </p>
+            </div>
+            <div class="attraction-list" id="attractionList"></div>
+          </section>
+
+          <section class="section routes-section" aria-labelledby="routesTitle">
+            <div class="section-heading section-heading-row">
+              <div>
+                <p class="section-kicker">GOOD ROUTES</p>
+                <h2 id="routesTitle">这样走，最顺</h2>
+              </div>
+              <div class="route-tabs" id="routeTabs" role="tablist" aria-label="选择行程天数"></div>
+            </div>
+            <div id="routeContent"></div>
+          </section>
+
+          <section class="section food-section" aria-labelledby="foodTitle">
+            <div class="section-heading">
+              <p class="section-kicker">EAT FIRST</p>
+              <h2 id="foodTitle">到了，就要吃这些</h2>
+            </div>
+            <div class="food-grid" id="foodGrid"></div>
+          </section>
+
+          <section class="city-outro" aria-label="行程提示和再次抽签">
+            <div>
+              <p class="section-kicker">ONE LAST THING</p>
+              <h2>下一站，还会是哪？</h2>
+              <p id="tripTip"></p>
+            </div>
+            <button class="redraw-button" id="redrawButton" type="button">
+              再抽一座
+              <span aria-hidden="true">↻</span>
+            </button>
+          </section>
+        </div>
+      </section>
+
+      <section class="empty-state" id="emptyState">
+        <p class="empty-number">01</p>
+        <div>
+          <p class="section-kicker">YOUR NEXT CITY</p>
+          <h2>每座好城，<br />都值得被随机撞见。</h2>
+        </div>
+        <p class="empty-copy">
+          首版精选 36 座城市：既有第一次来中国值得去的地标城市，
+          也有为一口美食、一条老街就值得专程出发的小目的地。
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <span class="brand-mark">签</span>
+        <strong>下一站 · 上上签</strong>
+      </div>
+      <p>城市榜单为编辑主观推荐；营业时间、票价和交通请以出行当日官方信息为准。</p>
+      <a href="./PHOTO_CREDITS.md">图片来源与说明 ↗</a>
+    </footer>
+
+    <div class="install-sheet" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installTitle" hidden>
+      <div class="install-sheet-card">
+        <button class="sheet-close" id="sheetClose" type="button" aria-label="关闭安装提示">×</button>
+        <span class="sheet-icon">签</span>
+        <div>
+          <p class="section-kicker">ADD TO HOME SCREEN</p>
+          <h2 id="installTitle">把下一站放到桌面</h2>
+        </div>
+        <p id="installInstructions"></p>
+        <button class="sheet-done" id="sheetDone" type="button">知道了</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

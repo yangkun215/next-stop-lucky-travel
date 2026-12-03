@@ -1,0 +1,33 @@
+{
+  "name": "下一站 · 上上签",
+  "short_name": "下一站",
+  "description": "全国 36 座精选旅行城市随机抽签，附带城市简介、景点排名、双日线路与美食攻略。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2efe5",
+  "theme_color": "#f2efe5",
+  "categories": ["travel", "lifestyle"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
