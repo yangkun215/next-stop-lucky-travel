@@ -34,6 +34,11 @@ const installInstructions = document.querySelector("#installInstructions");
 const sheetClose = document.querySelector("#sheetClose");
 const sheetDone = document.querySelector("#sheetDone");
 const toast = document.querySelector("#toast");
+const foodPhotoSheet = document.querySelector("#foodPhotoSheet");
+const foodPhotoClose = document.querySelector("#foodPhotoClose");
+const foodPhotoImage = document.querySelector("#foodPhotoImage");
+const foodPhotoTitle = document.querySelector("#foodPhotoTitle");
+const foodPhotoCaption = document.querySelector("#foodPhotoCaption");
 
 const stored = readStorage();
 let activeRegion = regions.includes(stored?.region) ? stored.region : "全国";
@@ -47,6 +52,7 @@ let footprintReturnFocus = footprintButton;
 let activeCityView = "overview";
 let activeFootprintView = "overview";
 let activeBoardRegion = "全国";
+let foodPhotoReturnFocus = null;
 
 function readStorage() {
   try {
@@ -554,6 +560,30 @@ function closeFootprintPanel(restoreFocus = true) {
   if (restoreFocus) footprintReturnFocus.focus();
 }
 
+function openFoodPhoto(city, index, trigger) {
+  const food = city.foods[index];
+  if (!food) return;
+
+  foodPhotoReturnFocus = trigger;
+  foodPhotoImage.classList.remove("is-missing");
+  foodPhotoImage.src = itemImage(city, "f", index);
+  foodPhotoImage.alt = `${city.name}${food.name}美食照片`;
+  foodPhotoTitle.textContent = food.name;
+  foodPhotoCaption.textContent = `${city.name} · ${food.type}。${food.note}`;
+  foodPhotoSheet.hidden = false;
+  document.body.classList.add("is-sheet-open");
+  foodPhotoClose.focus();
+}
+
+function closeFoodPhoto(restoreFocus = true) {
+  if (foodPhotoSheet.hidden) return;
+  foodPhotoSheet.hidden = true;
+  foodPhotoImage.removeAttribute("src");
+  foodPhotoImage.alt = "";
+  document.body.classList.remove("is-sheet-open");
+  if (restoreFocus) foodPhotoReturnFocus?.focus();
+}
+
 function randomIndex(length) {
   if (!length) return -1;
   if (globalThis.crypto?.getRandomValues) {
@@ -853,7 +883,22 @@ function renderCity(city) {
     .map(
       (food, index) => `
         <article class="food-card${isCollected("foods", city.id, index) ? " is-checked" : ""}" data-number="${String(index + 1).padStart(2, "0")}">
-          <span class="food-photo" style="background-image:url('${itemImage(city, "f", index)}');background-position:${30 + index * 12}% center" aria-hidden="true"></span>
+          <button
+            class="food-photo"
+            type="button"
+            data-food-photo-index="${index}"
+            aria-label="查看 ${escapeHtml(food.name)} 大图"
+            aria-haspopup="dialog"
+          >
+            <img
+              src="${itemImage(city, "f", index)}"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="food-photo-placeholder" aria-hidden="true">正在加载</span>
+            <span class="food-photo-hint">查看大图 <b aria-hidden="true">↗</b></span>
+          </button>
           <span class="food-type">${escapeHtml(food.type)}</span>
           <h3>${escapeHtml(food.name)}</h3>
           <div class="food-context">
@@ -1086,10 +1131,40 @@ attractionList.addEventListener("click", (event) => {
 });
 
 foodGrid.addEventListener("click", (event) => {
+  const photo = event.target.closest("[data-food-photo-index]");
+  if (photo) {
+    const city = getCurrentCity();
+    if (city) {
+      openFoodPhoto(city, Number(photo.dataset.foodPhotoIndex), photo);
+    }
+    return;
+  }
+
   const button = event.target.closest("[data-track-category='foods']");
   const city = getCurrentCity();
   if (!button || !city) return;
   toggleCollection(city, "foods", Number(button.dataset.trackIndex));
+});
+
+foodGrid.addEventListener(
+  "error",
+  (event) => {
+    if (event.target instanceof HTMLImageElement) {
+      event.target.closest(".food-photo")?.classList.add("is-missing");
+    }
+  },
+  true,
+);
+
+foodPhotoClose.addEventListener("click", () => closeFoodPhoto());
+foodPhotoSheet.addEventListener("click", (event) => {
+  if (event.target === foodPhotoSheet) closeFoodPhoto();
+});
+foodPhotoImage.addEventListener("error", () => {
+  foodPhotoImage.classList.add("is-missing");
+});
+foodPhotoImage.addEventListener("load", () => {
+  foodPhotoImage.classList.remove("is-missing");
 });
 
 cityViewTabs.addEventListener("click", (event) => {
@@ -1247,6 +1322,10 @@ installSheet.addEventListener("click", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
+  if (!foodPhotoSheet.hidden) {
+    closeFoodPhoto();
+    return;
+  }
   if (!footprintSheet.hidden) {
     closeFootprintPanel();
     return;
