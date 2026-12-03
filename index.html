@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#f2efe5" />
     <meta
       name="description"
-      content="下一站·上上签：从全国 36 座精选城市中随机抽一座，查看城市简介、景点排名、双日旅行线路和美食推荐。"
+      content="下一站·上上签：随机抽取全国 36 座精选旅行城市，查看景点、线路和美食，并用旅行成就榜记录去过的城市。"
     />
     <meta property="og:title" content="下一站 · 上上签" />
     <meta
       property="og:description"
-      content="别做攻略了，先抽一座城。全国 36 座精选旅行城市随机出发。"
+      content="别做攻略了，先抽一座城。随机发现旅行目的地，记录城市、景点和美食打卡。"
     />
     <meta property="og:type" content="website" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -40,6 +40,17 @@
           <strong>36</strong>
           <span>座精选城市<br />7 大区域</span>
         </span>
+        <button
+          class="footprint-button"
+          id="footprintButton"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="footprintSheet"
+        >
+          <span aria-hidden="true">✦</span>
+          足迹
+          <strong id="footprintCount">0</strong>
+        </button>
         <button class="install-button" id="installButton" type="button" hidden>
           安装到桌面
           <span aria-hidden="true">↗</span>
@@ -195,6 +206,30 @@
         </div>
         <p id="installInstructions"></p>
         <button class="sheet-done" id="sheetDone" type="button">知道了</button>
+      </div>
+    </div>
+
+    <div
+      class="footprint-sheet"
+      id="footprintSheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="footprintTitle"
+      hidden
+    >
+      <div class="footprint-panel">
+        <header class="footprint-panel-header">
+          <div>
+            <p class="section-kicker">MY TRAVEL PASS</p>
+            <h2 id="footprintTitle">我的旅行成就</h2>
+          </div>
+          <button class="footprint-close" id="footprintClose" type="button" aria-label="关闭旅行成就榜">×</button>
+        </header>
+        <div class="footprint-panel-body" id="footprintContent"></div>
+        <footer class="footprint-panel-footer">
+          <span>记录仅保存在当前浏览器</span>
+          <span>LOCAL TRAVEL LOG</span>
+        </footer>
       </div>
     </div>
 

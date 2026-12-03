@@ -1,6 +1,7 @@
 import { cities, regions } from "./data.js";
 
 const STORAGE_KEY = "lucky-city-travel-v1";
+const FOOTPRINT_KEY = "lucky-city-footprints-v1";
 const regionList = document.querySelector("#regionList");
 const regionResult = document.querySelector("#regionResult");
 const drawButton = document.querySelector("#drawButton");
@@ -17,6 +18,11 @@ const foodGrid = document.querySelector("#foodGrid");
 const tripTip = document.querySelector("#tripTip");
 const redrawButton = document.querySelector("#redrawButton");
 const emptyState = document.querySelector("#emptyState");
+const footprintButton = document.querySelector("#footprintButton");
+const footprintCount = document.querySelector("#footprintCount");
+const footprintSheet = document.querySelector("#footprintSheet");
+const footprintContent = document.querySelector("#footprintContent");
+const footprintClose = document.querySelector("#footprintClose");
 const installButton = document.querySelector("#installButton");
 const installSheet = document.querySelector("#installSheet");
 const installInstructions = document.querySelector("#installInstructions");
@@ -31,6 +37,8 @@ let activeRouteIndex = 0;
 let isDrawing = false;
 let deferredInstallPrompt = null;
 let toastTimer = null;
+let previousUnlocked = null;
+let footprintData = readFootprints();
 
 function readStorage() {
   try {
@@ -51,6 +59,53 @@ function saveState() {
   }
 }
 
+function emptyFootprints() {
+  return {
+    version: 1,
+    cities: {},
+    attractions: {},
+    foods: {},
+  };
+}
+
+function sanitizeCategory(value) {
+  if (!value || typeof value !== "object") return {};
+  return Object.fromEntries(
+    Object.entries(value).map(([cityId, indices]) => [
+      cityId,
+      Array.isArray(indices)
+        ? [...new Set(indices.filter((index) => Number.isInteger(index) && index >= 0))]
+        : [],
+    ]),
+  );
+}
+
+function readFootprints() {
+  try {
+    const storedFootprints = JSON.parse(localStorage.getItem(FOOTPRINT_KEY) || "null");
+    if (!storedFootprints || typeof storedFootprints !== "object") return emptyFootprints();
+    return {
+      version: 1,
+      cities:
+        storedFootprints.cities && typeof storedFootprints.cities === "object"
+          ? storedFootprints.cities
+          : {},
+      attractions: sanitizeCategory(storedFootprints.attractions),
+      foods: sanitizeCategory(storedFootprints.foods),
+    };
+  } catch {
+    return emptyFootprints();
+  }
+}
+
+function saveFootprints() {
+  try {
+    localStorage.setItem(FOOTPRINT_KEY, JSON.stringify(footprintData));
+  } catch {
+    showToast("浏览器阻止了本地保存");
+  }
+}
+
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -58,6 +113,412 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
+}
+
+function isVisited(cityId) {
+  return Boolean(footprintData.cities[cityId]);
+}
+
+function isCollected(category, cityId, index) {
+  return footprintData[category][cityId]?.includes(index) || false;
+}
+
+function toggleCityVisit(city) {
+  if (isVisited(city.id)) {
+    delete footprintData.cities[city.id];
+    showToast(`已取消 ${city.name} 城市打卡`);
+  } else {
+    footprintData.cities[city.id] = { visitedAt: Date.now() };
+    showToast(`点亮一座城：${city.name} +1`);
+  }
+  commitFootprintChange();
+}
+
+function toggleCollection(city, category, index) {
+  const item = category === "attractions" ? city.attractions[index] : city.foods[index];
+  if (!item) return;
+
+  const current = new Set(footprintData[category][city.id] || []);
+  const wasCollected = current.has(index);
+  if (wasCollected) {
+    current.delete(index);
+  } else {
+    current.add(index);
+  }
+  footprintData[category][city.id] = [...current].sort((a, b) => a - b);
+  showToast(
+    wasCollected
+      ? `已取消：${item.name}`
+      : `${category === "attractions" ? "景点" : "美食"}打卡：${item.name}`,
+  );
+  commitFootprintChange();
+}
+
+function commitFootprintChange() {
+  saveFootprints();
+  updateFootprintControls();
+  previousUnlocked = announceNewAchievements(previousUnlocked);
+  if (!footprintSheet.hidden) renderFootprintPanel();
+}
+
+function getFootprintStats() {
+  const cityList = cities.filter((city) => isVisited(city.id));
+  const attractionCount = cities.reduce(
+    (total, city) =>
+      total +
+      (footprintData.attractions[city.id] || []).filter(
+        (index) => index < city.attractions.length,
+      ).length,
+    0,
+  );
+  const foodCount = cities.reduce(
+    (total, city) =>
+      total +
+      (footprintData.foods[city.id] || []).filter((index) => index < city.foods.length)
+        .length,
+    0,
+  );
+  const totalAttractions = cities.reduce((total, city) => total + city.attractions.length, 0);
+  const totalFoods = cities.reduce((total, city) => total + city.foods.length, 0);
+  const regionsVisited = new Set(cityList.map((city) => city.region));
+  const completedCities = cityList.filter((city) => {
+    const attractionsDone = (footprintData.attractions[city.id] || []).filter(
+      (index) => index < city.attractions.length,
+    ).length;
+    const foodsDone = (footprintData.foods[city.id] || []).filter(
+      (index) => index < city.foods.length,
+    ).length;
+    return (
+      attractionsDone === city.attractions.length &&
+      foodsDone === city.foods.length
+    );
+  });
+  const totalPossible = cities.length + totalAttractions + totalFoods;
+  const totalCollected = cityList.length + attractionCount + foodCount;
+
+  return {
+    cityCount: cityList.length,
+    attractionCount,
+    foodCount,
+    regionCount: regionsVisited.size,
+    completedCityCount: completedCities.length,
+    overall: Math.round((totalCollected / totalPossible) * 100),
+    totalCities: cities.length,
+    totalAttractions,
+    totalFoods,
+  };
+}
+
+function getAchievements(stats) {
+  const wuhu = cities.find((city) => city.id === "wuhu");
+  const wuhuAttractions = wuhu
+    ? (footprintData.attractions.wuhu || []).filter(
+        (index) => index < wuhu.attractions.length,
+      ).length
+    : 0;
+  const wuhuFoods = wuhu
+    ? (footprintData.foods.wuhu || []).filter((index) => index < wuhu.foods.length).length
+    : 0;
+  const wuhuComplete =
+    wuhu &&
+    isVisited("wuhu") &&
+    wuhuAttractions === wuhu.attractions.length &&
+    wuhuFoods === wuhu.foods.length;
+
+  return [
+    {
+      id: "first-city",
+      title: "第一枚邮戳",
+      description: "打卡第一座城市",
+      icon: "启",
+      current: stats.cityCount,
+      goal: 1,
+    },
+    {
+      id: "three-cities",
+      title: "三城故事",
+      description: "累计打卡 3 座城市",
+      icon: "三",
+      current: stats.cityCount,
+      goal: 3,
+    },
+    {
+      id: "city-collector",
+      title: "城市收藏家",
+      description: "累计打卡 8 座城市",
+      icon: "城",
+      current: stats.cityCount,
+      goal: 8,
+    },
+    {
+      id: "region-explorer",
+      title: "区域探索者",
+      description: "城市足迹覆盖 3 个区域",
+      icon: "界",
+      current: stats.regionCount,
+      goal: 3,
+    },
+    {
+      id: "all-regions",
+      title: "走遍七大区",
+      description: "每个区域至少打卡一座城市",
+      icon: "七",
+      current: stats.regionCount,
+      goal: 7,
+    },
+    {
+      id: "site-hunter",
+      title: "景点猎人",
+      description: "累计打卡 10 个景点",
+      icon: "景",
+      current: stats.attractionCount,
+      goal: 10,
+    },
+    {
+      id: "deep-traveler",
+      title: "深度游客",
+      description: "累计打卡 30 个景点",
+      icon: "游",
+      current: stats.attractionCount,
+      goal: 30,
+    },
+    {
+      id: "food-radar",
+      title: "美食雷达",
+      description: "累计品尝 10 种推荐美食",
+      icon: "食",
+      current: stats.foodCount,
+      goal: 10,
+    },
+    {
+      id: "food-city",
+      title: "吃遍一城",
+      description: "吃完全部美食推荐，哪怕只有一座城",
+      icon: "吃",
+      current: cities.filter(
+        (city) =>
+          (footprintData.foods[city.id] || []).filter(
+            (index) => index < city.foods.length,
+          ).length === city.foods.length,
+      ).length,
+      goal: 1,
+    },
+    {
+      id: "city-master",
+      title: "一城通关",
+      description: "完成一座城市的全部景点与美食",
+      icon: "满",
+      current: stats.completedCityCount,
+      goal: 1,
+    },
+    {
+      id: "wuhu-master",
+      title: "芜湖通关",
+      description: "点亮芜湖并完成全部景点与美食",
+      icon: "芜",
+      current: wuhuComplete ? 1 : 0,
+      goal: 1,
+    },
+    {
+      id: "china-traveler",
+      title: "全国旅人",
+      description: "点亮全部 36 座城市",
+      icon: "国",
+      current: stats.cityCount,
+      goal: stats.totalCities,
+    },
+  ].map((achievement) => ({
+    ...achievement,
+    unlocked: achievement.current >= achievement.goal,
+    progress: Math.min(achievement.current / achievement.goal, 1),
+  }));
+}
+
+function announceNewAchievements(previous) {
+  const achievements = getAchievements(getFootprintStats());
+  const unlocked = new Set(
+    achievements.filter((achievement) => achievement.unlocked).map((achievement) => achievement.id),
+  );
+
+  if (previous) {
+    const newlyUnlocked = achievements.filter(
+      (achievement) => achievement.unlocked && !previous.has(achievement.id),
+    );
+    if (newlyUnlocked.length === 1) {
+      showToast(`成就解锁：${newlyUnlocked[0].title}`);
+    } else if (newlyUnlocked.length > 1) {
+      showToast(`一次解锁 ${newlyUnlocked.length} 个旅行成就`);
+    }
+  }
+
+  return unlocked;
+}
+
+function updateFootprintControls() {
+  const stats = getFootprintStats();
+  footprintCount.textContent = String(stats.cityCount);
+  footprintButton.setAttribute(
+    "aria-label",
+    `我的旅行成就，已打卡 ${stats.cityCount} 座城市`,
+  );
+
+  document.querySelectorAll("[data-visit-city]").forEach((button) => {
+    const visited = isVisited(button.dataset.visitCity);
+    button.classList.toggle("is-checked", visited);
+    button.setAttribute("aria-pressed", String(visited));
+    const label = button.querySelector(".visit-button-label");
+    if (label) label.textContent = visited ? "已去过这座城市" : "标记去过这座城市";
+    const icon = button.querySelector(".visit-button-icon");
+    if (icon) icon.textContent = visited ? "✓" : "+";
+  });
+
+  document.querySelectorAll("[data-track-category]").forEach((button) => {
+    const checked = isCollected(
+      button.dataset.trackCategory,
+      button.dataset.cityId,
+      Number(button.dataset.trackIndex),
+    );
+    button.classList.toggle("is-checked", checked);
+    button.closest(".food-card")?.classList.toggle("is-checked", checked);
+    button.setAttribute("aria-pressed", String(checked));
+    const label = button.querySelector(".check-label");
+    if (label) {
+      label.textContent = checked
+        ? button.dataset.trackCategory === "attractions"
+          ? "去过了"
+          : "吃过了"
+        : button.dataset.trackCategory === "attractions"
+          ? "打卡"
+          : "吃过";
+    }
+  });
+}
+
+function formatVisitDate(timestamp) {
+  if (!timestamp) return "已点亮";
+  try {
+    return new Intl.DateTimeFormat("zh-CN", {
+      month: "short",
+      day: "numeric",
+    }).format(new Date(timestamp));
+  } catch {
+    return "已点亮";
+  }
+}
+
+function renderFootprintPanel() {
+  const stats = getFootprintStats();
+  const achievements = getAchievements(stats);
+  const unlockedCount = achievements.filter((achievement) => achievement.unlocked).length;
+  const visitedCities = Object.entries(footprintData.cities)
+    .map(([id, details]) => ({
+      city: cities.find((item) => item.id === id),
+      details,
+    }))
+    .filter((entry) => entry.city)
+    .sort((a, b) => (b.details.visitedAt || 0) - (a.details.visitedAt || 0));
+
+  footprintContent.innerHTML = `
+    <section class="pass-overview" aria-label="旅行完成度">
+      <div class="pass-ring" style="--pass-progress:${stats.overall * 3.6}deg">
+        <div>
+          <strong>${stats.overall}%</strong>
+          <span>总完成度</span>
+        </div>
+      </div>
+      <div class="pass-copy">
+        <p>YOUR TRAVEL SCORE</p>
+        <h3>${stats.cityCount ? `已经点亮 ${stats.cityCount} 座城市` : "下一站，从第一枚邮戳开始"}</h3>
+        <span>城市、景点和美食都会计入旅行成就。</span>
+      </div>
+    </section>
+
+    <div class="pass-stats">
+      <div><strong>${stats.cityCount}<small>/${stats.totalCities}</small></strong><span>城市</span></div>
+      <div><strong>${stats.attractionCount}<small>/${stats.totalAttractions}</small></strong><span>景点</span></div>
+      <div><strong>${stats.foodCount}<small>/${stats.totalFoods}</small></strong><span>美食</span></div>
+      <div><strong>${stats.regionCount}<small>/7</small></strong><span>区域</span></div>
+    </div>
+
+    <section class="badge-section" aria-labelledby="badgeTitle">
+      <div class="badge-heading">
+        <div>
+          <p class="section-kicker">ACHIEVEMENT WALL</p>
+          <h3 id="badgeTitle">成就徽章</h3>
+        </div>
+        <span>${unlockedCount}/${achievements.length} 已解锁</span>
+      </div>
+      <div class="badge-grid">
+        ${achievements
+          .map(
+            (achievement) => `
+              <article class="badge-card${achievement.unlocked ? " is-unlocked" : ""}">
+                <div class="badge-icon">${escapeHtml(achievement.icon)}</div>
+                <div class="badge-copy">
+                  <strong>${escapeHtml(achievement.title)}</strong>
+                  <p>${escapeHtml(achievement.description)}</p>
+                  <div class="badge-progress" aria-hidden="true">
+                    <span style="width:${Math.round(achievement.progress * 100)}%"></span>
+                  </div>
+                  <small>${achievement.unlocked ? "UNLOCKED" : `${Math.min(achievement.current, achievement.goal)} / ${achievement.goal}`}</small>
+                </div>
+              </article>
+            `,
+          )
+          .join("")}
+      </div>
+    </section>
+
+    <section class="visited-section" aria-labelledby="visitedTitle">
+      <div class="badge-heading">
+        <div>
+          <p class="section-kicker">RECENT STAMPS</p>
+          <h3 id="visitedTitle">最近打卡</h3>
+        </div>
+      </div>
+      ${
+        visitedCities.length
+          ? `<div class="visited-list">
+              ${visitedCities
+                .slice(0, 8)
+                .map(({ city, details }) => {
+                  const attractionDone = (footprintData.attractions[city.id] || []).filter(
+                    (index) => index < city.attractions.length,
+                  ).length;
+                  const foodDone = (footprintData.foods[city.id] || []).filter(
+                    (index) => index < city.foods.length,
+                  ).length;
+                  return `
+                    <button class="visited-city" type="button" data-open-city="${city.id}">
+                      <span class="visited-city-name">${escapeHtml(city.name)}</span>
+                      <span class="visited-city-meta">${escapeHtml(city.region)} · ${formatVisitDate(details.visitedAt)}</span>
+                      <span class="visited-city-progress">${attractionDone}/${city.attractions.length} 景 · ${foodDone}/${city.foods.length} 食</span>
+                      <span aria-hidden="true">↗</span>
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>`
+          : `<div class="visited-empty">
+              <strong>还没有城市邮戳</strong>
+              <p>抽到一座城市后，在封面里点击“标记去过这座城市”。</p>
+            </div>`
+      }
+    </section>
+  `;
+}
+
+function openFootprintPanel() {
+  renderFootprintPanel();
+  footprintSheet.hidden = false;
+  document.body.classList.add("is-sheet-open");
+  footprintClose.focus();
+}
+
+function closeFootprintPanel(restoreFocus = true) {
+  footprintSheet.hidden = true;
+  document.body.classList.remove("is-sheet-open");
+  if (restoreFocus) footprintButton.focus();
 }
 
 function randomIndex(length) {
@@ -210,6 +671,15 @@ function renderCity(city) {
         <div class="city-tags">
           ${city.tags.map((tag) => `<span># ${escapeHtml(tag)}</span>`).join("")}
         </div>
+        <button
+          class="visit-button${isVisited(city.id) ? " is-checked" : ""}"
+          type="button"
+          data-visit-city="${city.id}"
+          aria-pressed="${isVisited(city.id)}"
+        >
+          <span class="visit-button-icon" aria-hidden="true">${isVisited(city.id) ? "✓" : "+"}</span>
+          <span class="visit-button-label">${isVisited(city.id) ? "已去过这座城市" : "标记去过这座城市"}</span>
+        </button>
       </div>
       <div class="score-stamp" aria-label="编辑推荐指数 ${city.verdict.score} 分，满分 5 分">
         <small>WORTH IT</small>
@@ -263,9 +733,23 @@ function renderCity(city) {
             <h3>${escapeHtml(attraction.name)}</h3>
             <p>${escapeHtml(attraction.why)}</p>
           </div>
-          <div class="attraction-score">
-            <strong>${attraction.score.toFixed(1)}</strong>
-            <span>/ 10</span>
+          <div class="attraction-action-stack">
+            <div class="attraction-score">
+              <strong>${attraction.score.toFixed(1)}</strong>
+              <span>/ 10</span>
+            </div>
+            <button
+              class="collection-check${isCollected("attractions", city.id, index) ? " is-checked" : ""}"
+              type="button"
+              data-track-category="attractions"
+              data-city-id="${city.id}"
+              data-track-index="${index}"
+              aria-pressed="${isCollected("attractions", city.id, index)}"
+              aria-label="标记景点 ${escapeHtml(attraction.name)}"
+            >
+              <span class="tick-box" aria-hidden="true">✓</span>
+              <span class="check-label">${isCollected("attractions", city.id, index) ? "去过了" : "打卡"}</span>
+            </button>
           </div>
         </article>
       `,
@@ -278,10 +762,22 @@ function renderCity(city) {
   foodGrid.innerHTML = city.foods
     .map(
       (food, index) => `
-        <article class="food-card" data-number="${String(index + 1).padStart(2, "0")}">
+        <article class="food-card${isCollected("foods", city.id, index) ? " is-checked" : ""}" data-number="${String(index + 1).padStart(2, "0")}">
           <span class="food-type">${escapeHtml(food.type)}</span>
           <h3>${escapeHtml(food.name)}</h3>
           <p>${escapeHtml(food.note)}</p>
+          <button
+            class="collection-check food-check${isCollected("foods", city.id, index) ? " is-checked" : ""}"
+            type="button"
+            data-track-category="foods"
+            data-city-id="${city.id}"
+            data-track-index="${index}"
+            aria-pressed="${isCollected("foods", city.id, index)}"
+            aria-label="标记美食 ${escapeHtml(food.name)}"
+          >
+            <span class="tick-box" aria-hidden="true">✓</span>
+            <span class="check-label">${isCollected("foods", city.id, index) ? "吃过了" : "吃过"}</span>
+          </button>
         </article>
       `,
     )
@@ -289,6 +785,7 @@ function renderCity(city) {
 
   tripTip.textContent = city.tip;
   document.title = `${city.name}旅行攻略｜下一站 · 上上签`;
+  updateFootprintControls();
 }
 
 function renderRouteTabs(city) {
@@ -390,6 +887,27 @@ regionList.addEventListener("click", (event) => {
   if (button) setRegion(button.dataset.region);
 });
 
+cityHero.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-visit-city]");
+  if (!button) return;
+  const city = getCurrentCity();
+  if (city && city.id === button.dataset.visitCity) toggleCityVisit(city);
+});
+
+attractionList.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-track-category='attractions']");
+  const city = getCurrentCity();
+  if (!button || !city) return;
+  toggleCollection(city, "attractions", Number(button.dataset.trackIndex));
+});
+
+foodGrid.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-track-category='foods']");
+  const city = getCurrentCity();
+  if (!button || !city) return;
+  toggleCollection(city, "foods", Number(button.dataset.trackIndex));
+});
+
 drawButton.addEventListener("click", drawCity);
 redrawButton.addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -420,6 +938,34 @@ routeTabs.addEventListener("keydown", (event) => {
 });
 
 installButton.addEventListener("click", openInstallHelp);
+footprintButton.addEventListener("click", openFootprintPanel);
+footprintClose.addEventListener("click", () => closeFootprintPanel());
+footprintSheet.addEventListener("click", (event) => {
+  if (event.target === footprintSheet) closeFootprintPanel();
+});
+footprintContent.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-open-city]");
+  if (!button) return;
+  const city = cities.find((item) => item.id === button.dataset.openCity);
+  if (!city) return;
+
+  currentCityId = city.id;
+  activeRouteIndex = 0;
+  saveState();
+  closeFootprintPanel(false);
+  updateDrawScreen(city, " · 已打卡城市");
+  drawButton.querySelector(".button-label").textContent = "再抽一座城市";
+  renderCity(city);
+  requestAnimationFrame(() => {
+    cityResult.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "start",
+    });
+  });
+});
+
 sheetClose.addEventListener("click", closeInstallHelp);
 sheetDone.addEventListener("click", closeInstallHelp);
 installSheet.addEventListener("click", (event) => {
@@ -427,7 +973,12 @@ installSheet.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !installSheet.hidden) closeInstallHelp();
+  if (event.key !== "Escape") return;
+  if (!footprintSheet.hidden) {
+    closeFootprintPanel();
+    return;
+  }
+  if (!installSheet.hidden) closeInstallHelp();
 });
 
 window.addEventListener("beforeinstallprompt", (event) => {
@@ -452,6 +1003,8 @@ if ("serviceWorker" in navigator) {
 
 renderRegions();
 updateInstallButton();
+updateFootprintControls();
+previousUnlocked = announceNewAchievements(null);
 
 if (currentCityId) {
   const savedCity = getCurrentCity();
