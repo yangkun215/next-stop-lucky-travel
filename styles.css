@@ -886,7 +886,7 @@ main {
   margin: 28px auto 0;
   padding: 6px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 5px;
   border: var(--line);
   border-radius: 20px;
@@ -994,6 +994,101 @@ main {
   margin: 0;
   font-size: 13px;
   line-height: 1.75;
+}
+
+.history-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.history-list-card {
+  overflow: hidden;
+  border: var(--line);
+  border-radius: 22px;
+  background: var(--white);
+}
+
+.history-list-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 19px 20px;
+  border-bottom: var(--line);
+  background: var(--lime);
+}
+
+.food-history-list .history-list-heading {
+  background: var(--yellow);
+}
+
+.history-list-heading > span {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 11px;
+  background: var(--white);
+  font-size: 16px;
+  font-weight: 950;
+}
+
+.history-list-heading .section-kicker {
+  margin-bottom: 3px;
+  color: var(--ink);
+  font-size: 8px;
+}
+
+.history-list-heading h3 {
+  margin: 0;
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+
+.history-list {
+  padding: 0 20px;
+}
+
+.history-entry {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid #ddd6c8;
+}
+
+.history-entry:last-child {
+  border-bottom: 0;
+}
+
+.history-entry > span {
+  color: var(--red);
+  font-family: "Arial Black", sans-serif;
+  font-size: 12px;
+}
+
+.history-entry strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+.history-entry p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.history-disclaimer {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.65;
+  text-align: center;
 }
 
 .verdict-lead {
@@ -2495,6 +2590,10 @@ main {
     font-size: 10px;
   }
 
+  .history-columns {
+    grid-template-columns: 1fr;
+  }
+
   .atlas-city-grid,
   .atlas-item-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -2748,7 +2847,7 @@ main {
 
   .city-view-tab {
     min-height: 38px;
-    font-size: 9px;
+    font-size: 8px;
   }
 
   .atlas-city-grid,

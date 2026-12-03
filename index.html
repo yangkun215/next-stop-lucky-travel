@@ -137,6 +137,7 @@
 
         <nav class="city-view-tabs" id="cityViewTabs" role="tablist" aria-label="目的地攻略模块">
           <button class="city-view-tab is-active" id="tabOverview" type="button" role="tab" aria-selected="true" aria-controls="cityPanelOverview" data-city-view="overview">目的地概览</button>
+          <button class="city-view-tab" id="tabHistory" type="button" role="tab" aria-selected="false" aria-controls="cityPanelHistory" data-city-view="history">历史脉络</button>
           <button class="city-view-tab" id="tabSights" type="button" role="tab" aria-selected="false" aria-controls="cityPanelSights" data-city-view="sights">景点必去</button>
           <button class="city-view-tab" id="tabRoutes" type="button" role="tab" aria-selected="false" aria-controls="cityPanelRoutes" data-city-view="routes">旅行路线</button>
           <button class="city-view-tab" id="tabFoods" type="button" role="tab" aria-selected="false" aria-controls="cityPanelFoods" data-city-view="foods">美食推荐</button>
@@ -149,6 +150,14 @@
               <h2 id="verdictTitle">到底值不值得去？</h2>
             </div>
             <div id="verdictContent"></div>
+          </section>
+
+          <section class="section history-section" id="cityPanelHistory" role="tabpanel" aria-labelledby="tabHistory" data-city-panel="history" hidden>
+            <div class="section-heading">
+              <p class="section-kicker">HISTORY & ORIGIN</p>
+              <h2>历史脉络与由来</h2>
+            </div>
+            <div id="historyContent"></div>
           </section>
 
           <section class="section attractions-section" id="cityPanelSights" role="tabpanel" aria-labelledby="tabSights" data-city-panel="sights" hidden>

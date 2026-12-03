@@ -12,6 +12,7 @@ const drawCitySub = document.querySelector("#drawCitySub");
 const cityResult = document.querySelector("#cityResult");
 const cityHero = document.querySelector("#cityHero");
 const verdictContent = document.querySelector("#verdictContent");
+const historyContent = document.querySelector("#historyContent");
 const attractionList = document.querySelector("#attractionList");
 const routeTabs = document.querySelector("#routeTabs");
 const routeContent = document.querySelector("#routeContent");
@@ -728,14 +729,6 @@ function renderCity(city) {
   imageProbe.src = city.photo;
 
   verdictContent.innerHTML = `
-    <section class="place-history-card">
-      <span class="place-history-icon">史</span>
-      <div>
-        <p class="section-kicker">HISTORY / 历史脉络</p>
-        <h3>${escapeHtml(city.name)}从哪里来</h3>
-        <p>${escapeHtml(city.history)}</p>
-      </div>
-    </section>
     <div class="verdict-panel">
       <div class="verdict-lead">
         <div>
@@ -759,6 +752,56 @@ function renderCity(city) {
         </div>
       </div>
     </div>
+  `;
+
+  historyContent.innerHTML = `
+    <section class="place-history-card">
+      <span class="place-history-icon">史</span>
+      <div>
+        <p class="section-kicker">CITY HISTORY / 城市历史</p>
+        <h3>${escapeHtml(city.name)}从哪里来</h3>
+        <p>${escapeHtml(city.history)}</p>
+      </div>
+    </section>
+    <div class="history-columns">
+      <section class="history-list-card">
+        <div class="history-list-heading">
+          <span>景</span>
+          <div><p class="section-kicker">SIGHTS & HISTORY</p><h3>景点背景</h3></div>
+        </div>
+        <div class="history-list">
+          ${city.attractions
+            .map(
+              (attraction, index) => `
+                <article class="history-entry">
+                  <span>${String(index + 1).padStart(2, "0")}</span>
+                  <div><strong>${escapeHtml(attraction.name)}</strong><p>${escapeHtml(attraction.why)}</p></div>
+                </article>
+              `,
+            )
+            .join("")}
+        </div>
+      </section>
+      <section class="history-list-card food-history-list">
+        <div class="history-list-heading">
+          <span>食</span>
+          <div><p class="section-kicker">FOOD ORIGIN</p><h3>美食源流</h3></div>
+        </div>
+        <div class="history-list">
+          ${city.foods
+            .map(
+              (food, index) => `
+                <article class="history-entry">
+                  <span>${String(index + 1).padStart(2, "0")}</span>
+                  <div><strong>${escapeHtml(food.name)}</strong><p>${escapeHtml(food.note)}</p></div>
+                </article>
+              `,
+            )
+            .join("")}
+        </div>
+      </section>
+    </div>
+    <p class="history-disclaimer">历史信息为旅行编辑整理，具体年代与史实以当地博物馆、文保单位及官方资料为准。</p>
   `;
 
   attractionList.innerHTML = city.attractions
@@ -987,7 +1030,7 @@ cityViewTabs.addEventListener("click", (event) => {
 
 cityViewTabs.addEventListener("keydown", (event) => {
   if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-  const views = ["overview", "sights", "routes", "foods"];
+  const views = ["overview", "history", "sights", "routes", "foods"];
   const direction = event.key === "ArrowRight" ? 1 : -1;
   const currentIndex = views.indexOf(activeCityView);
   const nextView = views[(currentIndex + direction + views.length) % views.length];

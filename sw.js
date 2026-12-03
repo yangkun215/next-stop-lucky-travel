@@ -1,4 +1,4 @@
-const CACHE_NAME = "next-stop-lucky-city-v7";
+const CACHE_NAME = "next-stop-lucky-city-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
