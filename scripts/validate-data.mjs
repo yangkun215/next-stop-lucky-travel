@@ -80,15 +80,40 @@ for (const city of cities) {
     errors.push(`${city.id}: expected at least 3 foods.`);
   }
 
-  if (!Array.isArray(city.routes) || city.routes.length !== 2) {
-    errors.push(`${city.id}: expected 1-day and 2-day routes.`);
+  if (!Array.isArray(city.routes) || city.routes.length !== 3) {
+    errors.push(`${city.id}: expected 1-day, 3-day and 5-day routes.`);
   } else {
-    for (const route of city.routes) {
+    const expectedLabels = ["1天", "3天", "5天"];
+    if (city.routes.some((route, index) => route.label !== expectedLabels[index])) {
+      errors.push(`${city.id}: route labels must be 1天 / 3天 / 5天.`);
+    }
+    for (const [routeIndex, route] of city.routes.entries()) {
       if (!route.label || !route.title || !route.summary || !route.tip) {
         errors.push(`${city.id}: route is missing summary fields.`);
       }
       if (!Array.isArray(route.stops) || route.stops.length < 4) {
         errors.push(`${city.id}: ${route.label || "route"} needs at least 4 stops.`);
+      }
+      const expectedDays = [1, 3, 5][routeIndex];
+      if (!Array.isArray(route.days) || route.days.length !== expectedDays) {
+        errors.push(`${city.id}: ${route.label || "route"} needs ${expectedDays} day plans.`);
+        continue;
+      }
+      for (const [dayIndex, day] of route.days.entries()) {
+        if (day.day !== dayIndex + 1 || !day.title) {
+          errors.push(`${city.id}: ${route.label} has an invalid day ${dayIndex + 1}.`);
+        }
+        if (!Array.isArray(day.stops) || day.stops.length < 1) {
+          errors.push(`${city.id}: ${route.label} day ${dayIndex + 1} has no stops.`);
+          continue;
+        }
+        for (const stop of day.stops) {
+          if (!stop.time || !stop.place || !stop.note) {
+            errors.push(
+              `${city.id}: ${route.label} day ${dayIndex + 1} has an incomplete stop.`,
+            );
+          }
+        }
       }
     }
   }

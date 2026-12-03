@@ -901,10 +901,12 @@ function renderRouteTabs(city) {
     .map(
       (route, index) => `
         <button
+          id="routeTab${index}"
           class="route-tab${index === activeRouteIndex ? " is-active" : ""}"
           type="button"
           role="tab"
           aria-selected="${index === activeRouteIndex}"
+          aria-controls="routeContent"
           tabindex="${index === activeRouteIndex ? "0" : "-1"}"
           data-route-index="${index}"
         >${escapeHtml(route.label)}</button>
@@ -917,36 +919,110 @@ function renderRoute(city, index) {
   const route = city.routes[index];
   if (!route) return;
 
+  routeContent.setAttribute("role", "tabpanel");
+  routeContent.setAttribute("aria-labelledby", `routeTab${index}`);
   routeContent.innerHTML = `
     <article class="route-card">
       <div class="route-summary">
-        <div>
-          <span class="route-summary-label">${escapeHtml(route.label)} / PLACE ROUTE</span>
+        <div class="route-summary-main">
+          <span class="route-summary-label">${escapeHtml(route.label)} / DAY-BY-DAY</span>
           <h3>${escapeHtml(route.title)}</h3>
           <p>${escapeHtml(route.summary)}</p>
+          <div class="route-facts" aria-label="行程强度">
+            <span><strong>${route.days.length}</strong> 天</span>
+            <span><strong>${route.stops.length}</strong> 个停靠点</span>
+            <span>${escapeHtml(route.pace)}节奏</span>
+          </div>
         </div>
-        <div class="route-tip">
-          <strong>行前提醒</strong><br />
-          ${escapeHtml(route.tip)}
+        <span class="route-summary-watermark" aria-hidden="true">
+          <strong>${String(route.days.length).padStart(2, "0")}</strong>
+          <small>DAYS</small>
+        </span>
+        <div class="route-summary-bottom">
+          <div class="route-tip">
+            <strong>行前提醒</strong><br />
+            ${escapeHtml(route.tip)}
+          </div>
+          <button class="route-copy-button" type="button" data-copy-route>
+            复制这份行程
+          </button>
         </div>
       </div>
-      <div class="route-timeline">
-        ${route.stops
+      <div class="route-itinerary">
+        ${route.days
           .map(
-            (stop) => `
-              <div class="timeline-item">
-                <div class="timeline-time">${escapeHtml(stop.time)}</div>
-                <div class="timeline-main">
-                  <h4>${escapeHtml(stop.place)}</h4>
-                  <p>${escapeHtml(stop.note)}</p>
+            (day) => `
+              <section class="route-day" aria-label="第 ${day.day} 天">
+                <header class="route-day-heading">
+                  <span class="route-day-number">${String(day.day).padStart(2, "0")}</span>
+                  <div>
+                    <span class="route-day-kicker">DAY ${String(day.day).padStart(2, "0")}</span>
+                    <h4>第 ${day.day} 天 · ${escapeHtml(day.title)}</h4>
+                  </div>
+                </header>
+                <div class="route-timeline">
+                  ${day.stops
+                    .map(
+                      (stop) => `
+                        <div class="timeline-item">
+                          <div class="timeline-time">${escapeHtml(stop.time)}</div>
+                          <div class="timeline-main">
+                            <h5>${escapeHtml(stop.place)}</h5>
+                            <p>${escapeHtml(stop.note)}</p>
+                          </div>
+                        </div>
+                      `,
+                    )
+                    .join("")}
                 </div>
-              </div>
+              </section>
             `,
           )
           .join("")}
       </div>
     </article>
   `;
+}
+
+function formatRouteAsText(city, route) {
+  const days = route.days
+    .map(
+      (day) => `第 ${day.day} 天 · ${day.title}
+${day.stops.map((item) => `${item.time}  ${item.place}\n${item.note}`).join("\n")}`,
+    )
+    .join("\n\n");
+
+  return `【${city.name} · ${route.title}】
+${route.label}｜${route.pace}节奏｜${route.stops.length} 个停靠点
+
+${route.summary}
+
+${days}
+
+行前提醒：${route.tip}
+来源：下一站 · 上上签`;
+}
+
+async function copyRoute(city, route) {
+  const text = formatRouteAsText(city, route);
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.append(textarea);
+      textarea.select();
+      const copied = document.execCommand("copy");
+      textarea.remove();
+      if (!copied) throw new Error("Copy was rejected");
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function showToast(message) {
@@ -1065,6 +1141,26 @@ routeTabs.addEventListener("keydown", (event) => {
   renderRouteTabs(city);
   renderRoute(city, activeRouteIndex);
   routeTabs.querySelector('[aria-selected="true"]')?.focus();
+});
+
+routeContent.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-copy-route]");
+  const city = getCurrentCity();
+  if (!button || !city) return;
+
+  const route = city.routes[activeRouteIndex];
+  if (!route) return;
+
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = "正在复制";
+  const copied = await copyRoute(city, route);
+  button.textContent = copied ? "已复制" : "复制失败";
+  showToast(copied ? "行程已复制，可以直接发给同行人" : "复制失败，请长按页面内容手动复制");
+  window.setTimeout(() => {
+    button.disabled = false;
+    button.textContent = originalLabel;
+  }, 1800);
 });
 
 installButton.addEventListener("click", openInstallHelp);
