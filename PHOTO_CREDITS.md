@@ -1,6 +1,6 @@
 # 图片来源与使用说明
 
-当前照片用于首版产品原型预览，来自公开图片搜索所索引的城市风景/地标素材。每张照片的来源 URL 记录在 [`assets/image-sources.json`](./assets/image-sources.json)。
+当前照片用于产品原型预览，来自公开图片搜索所索引的城市风景、景点和美食素材。目的地封面来源记录在 [`assets/image-sources.json`](./assets/image-sources.json)，景点与美食卡片来源记录在 [`assets/item-image-sources.json`](./assets/item-image-sources.json)。
 
 照片版权归原作者及来源网站所有。本项目未逐张核验商业使用授权，因此公开发布前应替换为明确授权的照片，或在取得授权后继续使用。正式版本建议优先采用当地文旅部门、摄影师或正规图库提供的授权素材。
 

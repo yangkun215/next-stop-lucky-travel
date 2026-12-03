@@ -94,6 +94,26 @@ for (const city of cities) {
   } catch {
     errors.push(`${city.id}: photo not found at ${city.photo}.`);
   }
+
+  for (let index = 0; index < city.attractions.length; index += 1) {
+    try {
+      await access(
+        path.resolve(root, "assets", "items", `${city.id}-a-${index + 1}.jpg`),
+      );
+    } catch {
+      errors.push(`${city.id}: attraction image missing for index ${index}.`);
+    }
+  }
+
+  for (let index = 0; index < city.foods.length; index += 1) {
+    try {
+      await access(
+        path.resolve(root, "assets", "items", `${city.id}-f-${index + 1}.jpg`),
+      );
+    } catch {
+      errors.push(`${city.id}: food image missing for index ${index}.`);
+    }
+  }
 }
 
 const wuhu = cities.find((city) => city.id === "wuhu");

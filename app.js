@@ -489,7 +489,8 @@ function renderFootprintPanel() {
                       const lit = isCollected("attractions", city.id, index);
                       return `
                         <article class="atlas-item-card${lit ? " is-lit" : ""}">
-                          <div class="atlas-item-photo" style="background-image:url('${itemImage(city, "a", index)}');background-position:${20 + index * 15}% center">
+                          <div class="atlas-item-photo">
+                            <img class="atlas-item-image" src="${itemImage(city, "a", index)}" loading="lazy" alt="${escapeHtml(city.name)} ${escapeHtml(attraction.name)}">
                             <span>${escapeHtml(city.name)}</span>
                             <button class="atlas-state-button" type="button" data-board-track="attractions" data-board-city-id="${city.id}" data-board-index="${index}" aria-pressed="${lit}">${lit ? "✓ 去过" : "+ 打卡"}</button>
                           </div>
@@ -515,7 +516,8 @@ function renderFootprintPanel() {
                       const lit = isCollected("foods", city.id, index);
                       return `
                         <article class="atlas-item-card food-atlas-card${lit ? " is-lit" : ""}">
-                          <div class="atlas-item-photo" style="background-image:url('${itemImage(city, "f", index)}');background-position:${30 + index * 12}% center">
+                          <div class="atlas-item-photo">
+                            <img class="atlas-item-image" src="${itemImage(city, "f", index)}" loading="lazy" alt="${escapeHtml(city.name)} ${escapeHtml(food.name)}">
                             <span>${escapeHtml(city.name)}</span>
                             <button class="atlas-state-button" type="button" data-board-track="foods" data-board-city-id="${city.id}" data-board-index="${index}" aria-pressed="${lit}">${lit ? "✓ 吃过" : "+ 吃过"}</button>
                           </div>
