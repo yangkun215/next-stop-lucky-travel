@@ -1,4 +1,5 @@
 import { cities, regions } from "./data.js";
+import { itemImage } from "./item-images.js";
 
 const STORAGE_KEY = "lucky-city-travel-v1";
 const FOOTPRINT_KEY = "lucky-city-footprints-v1";
@@ -18,6 +19,7 @@ const foodGrid = document.querySelector("#foodGrid");
 const tripTip = document.querySelector("#tripTip");
 const redrawButton = document.querySelector("#redrawButton");
 const emptyState = document.querySelector("#emptyState");
+const cityViewTabs = document.querySelector("#cityViewTabs");
 const footprintButton = document.querySelector("#footprintButton");
 const footprintCount = document.querySelector("#footprintCount");
 const heroFootprintButton = document.querySelector("#heroFootprintButton");
@@ -39,9 +41,11 @@ let activeRouteIndex = 0;
 let isDrawing = false;
 let deferredInstallPrompt = null;
 let toastTimer = null;
-let previousUnlocked = null;
 let footprintData = readFootprints();
 let footprintReturnFocus = footprintButton;
+let activeCityView = "overview";
+let activeFootprintView = "overview";
+let activeBoardRegion = "全国";
 
 function readStorage() {
   try {
@@ -129,10 +133,10 @@ function isCollected(category, cityId, index) {
 function toggleCityVisit(city) {
   if (isVisited(city.id)) {
     delete footprintData.cities[city.id];
-    showToast(`已取消 ${city.name} 城市打卡`);
+    showToast(`已取消 ${city.name} 目的地打卡`);
   } else {
     footprintData.cities[city.id] = { visitedAt: Date.now() };
-    showToast(`点亮一座城：${city.name} +1`);
+    showToast(`点亮目的地：${city.name}`);
   }
   commitFootprintChange();
 }
@@ -160,7 +164,6 @@ function toggleCollection(city, category, index) {
 function commitFootprintChange() {
   saveFootprints();
   updateFootprintControls();
-  previousUnlocked = announceNewAchievements(previousUnlocked);
   if (!footprintSheet.hidden) renderFootprintPanel();
 }
 
@@ -212,158 +215,50 @@ function getFootprintStats() {
   };
 }
 
-function getAchievements(stats) {
-  const wuhu = cities.find((city) => city.id === "wuhu");
-  const wuhuAttractions = wuhu
-    ? (footprintData.attractions.wuhu || []).filter(
-        (index) => index < wuhu.attractions.length,
-      ).length
-    : 0;
-  const wuhuFoods = wuhu
-    ? (footprintData.foods.wuhu || []).filter((index) => index < wuhu.foods.length).length
-    : 0;
-  const wuhuComplete =
-    wuhu &&
-    isVisited("wuhu") &&
-    wuhuAttractions === wuhu.attractions.length &&
-    wuhuFoods === wuhu.foods.length;
-
-  return [
-    {
-      id: "first-city",
-      title: "第一枚邮戳",
-      description: "打卡第一座城市",
-      icon: "启",
-      current: stats.cityCount,
-      goal: 1,
-    },
-    {
-      id: "three-cities",
-      title: "三城故事",
-      description: "累计打卡 3 座城市",
-      icon: "三",
-      current: stats.cityCount,
-      goal: 3,
-    },
-    {
-      id: "city-collector",
-      title: "城市收藏家",
-      description: "累计打卡 8 座城市",
-      icon: "城",
-      current: stats.cityCount,
-      goal: 8,
-    },
-    {
-      id: "region-explorer",
-      title: "区域探索者",
-      description: "城市足迹覆盖 3 个区域",
-      icon: "界",
-      current: stats.regionCount,
-      goal: 3,
-    },
-    {
-      id: "all-regions",
-      title: "走遍七大区",
-      description: "每个区域至少打卡一座城市",
-      icon: "七",
-      current: stats.regionCount,
-      goal: 7,
-    },
-    {
-      id: "site-hunter",
-      title: "景点猎人",
-      description: "累计打卡 10 个景点",
-      icon: "景",
-      current: stats.attractionCount,
-      goal: 10,
-    },
-    {
-      id: "deep-traveler",
-      title: "深度游客",
-      description: "累计打卡 30 个景点",
-      icon: "游",
-      current: stats.attractionCount,
-      goal: 30,
-    },
-    {
-      id: "food-radar",
-      title: "美食雷达",
-      description: "累计品尝 10 种推荐美食",
-      icon: "食",
-      current: stats.foodCount,
-      goal: 10,
-    },
-    {
-      id: "food-city",
-      title: "吃遍一城",
-      description: "吃完全部美食推荐，哪怕只有一座城",
-      icon: "吃",
-      current: cities.filter(
-        (city) =>
-          (footprintData.foods[city.id] || []).filter(
-            (index) => index < city.foods.length,
-          ).length === city.foods.length,
-      ).length,
-      goal: 1,
-    },
-    {
-      id: "city-master",
-      title: "一城通关",
-      description: "完成一座城市的全部景点与美食",
-      icon: "满",
-      current: stats.completedCityCount,
-      goal: 1,
-    },
-    {
-      id: "wuhu-master",
-      title: "芜湖通关",
-      description: "点亮芜湖并完成全部景点与美食",
-      icon: "芜",
-      current: wuhuComplete ? 1 : 0,
-      goal: 1,
-    },
-    {
-      id: "china-traveler",
-      title: "全国旅人",
-      description: "点亮全部 36 座城市",
-      icon: "国",
-      current: stats.cityCount,
-      goal: stats.totalCities,
-    },
-  ].map((achievement) => ({
-    ...achievement,
-    unlocked: achievement.current >= achievement.goal,
-    progress: Math.min(achievement.current / achievement.goal, 1),
-  }));
-}
-
-function announceNewAchievements(previous) {
-  const achievements = getAchievements(getFootprintStats());
-  const unlocked = new Set(
-    achievements.filter((achievement) => achievement.unlocked).map((achievement) => achievement.id),
+function getRegionStats(region) {
+  const scope = cities.filter((city) => city.region === region);
+  const totalAttractions = scope.reduce(
+    (total, city) => total + city.attractions.length,
+    0,
   );
-
-  if (previous) {
-    const newlyUnlocked = achievements.filter(
-      (achievement) => achievement.unlocked && !previous.has(achievement.id),
-    );
-    if (newlyUnlocked.length === 1) {
-      showToast(`成就解锁：${newlyUnlocked[0].title}`);
-    } else if (newlyUnlocked.length > 1) {
-      showToast(`一次解锁 ${newlyUnlocked.length} 个旅行成就`);
-    }
-  }
-
-  return unlocked;
+  const totalFoods = scope.reduce((total, city) => total + city.foods.length, 0);
+  const collectedAttractions = scope.reduce(
+    (total, city) =>
+      total +
+      (footprintData.attractions[city.id] || []).filter(
+        (index) => index < city.attractions.length,
+      ).length,
+    0,
+  );
+  const collectedFoods = scope.reduce(
+    (total, city) =>
+      total +
+      (footprintData.foods[city.id] || []).filter((index) => index < city.foods.length)
+        .length,
+    0,
+  );
+  const visited = scope.filter((city) => isVisited(city.id)).length;
+  const possible = scope.length + totalAttractions + totalFoods;
+  const collected = visited + collectedAttractions + collectedFoods;
+  return {
+    region,
+    cityCount: scope.length,
+    visited,
+    attractionCount: collectedAttractions,
+    totalAttractions,
+    foodCount: collectedFoods,
+    totalFoods,
+    percent: possible ? Math.round((collected / possible) * 100) : 0,
+  };
 }
 
 function updateFootprintControls() {
   const stats = getFootprintStats();
   footprintCount.textContent = String(stats.cityCount);
-  heroFootprintMeta.textContent = `${stats.cityCount} 座城市 · 12 枚徽章`;
+  heroFootprintMeta.textContent = `${stats.cityCount} 个目的地 · 全景旅行图鉴`;
   footprintButton.setAttribute(
     "aria-label",
-    `我的旅行成就，已打卡 ${stats.cityCount} 座城市`,
+    `我的旅行图鉴，已打卡 ${stats.cityCount} 个目的地`,
   );
 
   document.querySelectorAll("[data-visit-city]").forEach((button) => {
@@ -371,7 +266,7 @@ function updateFootprintControls() {
     button.classList.toggle("is-checked", visited);
     button.setAttribute("aria-pressed", String(visited));
     const label = button.querySelector(".visit-button-label");
-    if (label) label.textContent = visited ? "已去过这座城市" : "标记去过这座城市";
+    if (label) label.textContent = visited ? "已去过这里" : "标记去过这里";
     const icon = button.querySelector(".visit-button-icon");
     if (icon) icon.textContent = visited ? "✓" : "+";
   });
@@ -412,8 +307,6 @@ function formatVisitDate(timestamp) {
 
 function renderFootprintPanel() {
   const stats = getFootprintStats();
-  const achievements = getAchievements(stats);
-  const unlockedCount = achievements.filter((achievement) => achievement.unlocked).length;
   const visitedCities = Object.entries(footprintData.cities)
     .map(([id, details]) => ({
       city: cities.find((item) => item.id === id),
@@ -421,92 +314,222 @@ function renderFootprintPanel() {
     }))
     .filter((entry) => entry.city)
     .sort((a, b) => (b.details.visitedAt || 0) - (a.details.visitedAt || 0));
+  const regionSummaries = regions
+    .filter((region) => region !== "全国")
+    .map(getRegionStats);
+  const filteredCities =
+    activeBoardRegion === "全国"
+      ? cities
+      : cities.filter((city) => city.region === activeBoardRegion);
+  const visibleSights = filteredCities.flatMap((city) =>
+    city.attractions.map((attraction, index) => ({
+      city,
+      attraction,
+      index,
+    })),
+  );
+  const visibleFoods = filteredCities.flatMap((city) =>
+    city.foods.map((food, index) => ({ city, food, index })),
+  );
 
   footprintContent.innerHTML = `
-    <section class="pass-overview" aria-label="旅行完成度">
-      <div class="pass-ring" style="--pass-progress:${stats.overall * 3.6}deg">
-        <div>
-          <strong>${stats.overall}%</strong>
-          <span>总完成度</span>
-        </div>
-      </div>
-      <div class="pass-copy">
-        <p>YOUR TRAVEL SCORE</p>
-        <h3>${stats.cityCount ? `已经点亮 ${stats.cityCount} 座城市` : "下一站，从第一枚邮戳开始"}</h3>
-        <span>城市、景点和美食都会计入旅行成就。</span>
-      </div>
-    </section>
+    <nav class="atlas-tabs" role="tablist" aria-label="旅行图鉴模块">
+      ${[
+        ["overview", "总览"],
+        ["regions", "地区图鉴"],
+        ["sights", "景点图鉴"],
+        ["foods", "美食图鉴"],
+      ]
+        .map(
+          ([view, label]) => `
+            <button
+              class="atlas-tab${activeFootprintView === view ? " is-active" : ""}"
+              type="button"
+              role="tab"
+              aria-selected="${activeFootprintView === view}"
+              data-atlas-view="${view}"
+            >${label}</button>
+          `,
+        )
+        .join("")}
+    </nav>
 
-    <div class="pass-stats">
-      <div><strong>${stats.cityCount}<small>/${stats.totalCities}</small></strong><span>城市</span></div>
-      <div><strong>${stats.attractionCount}<small>/${stats.totalAttractions}</small></strong><span>景点</span></div>
-      <div><strong>${stats.foodCount}<small>/${stats.totalFoods}</small></strong><span>美食</span></div>
-      <div><strong>${stats.regionCount}<small>/7</small></strong><span>区域</span></div>
+    <div class="atlas-region-filter" role="group" aria-label="按地区筛选图鉴">
+      ${regions
+        .map(
+          (region) => `
+            <button
+              class="atlas-region-pill${activeBoardRegion === region ? " is-active" : ""}"
+              type="button"
+              aria-pressed="${activeBoardRegion === region}"
+              data-atlas-region="${region}"
+            >${region}</button>
+          `,
+        )
+        .join("")}
     </div>
 
-    <section class="badge-section" aria-labelledby="badgeTitle">
-      <div class="badge-heading">
-        <div>
-          <p class="section-kicker">ACHIEVEMENT WALL</p>
-          <h3 id="badgeTitle">成就徽章</h3>
-        </div>
-        <span>${unlockedCount}/${achievements.length} 已解锁</span>
-      </div>
-      <div class="badge-grid">
-        ${achievements
-          .map(
-            (achievement) => `
-              <article class="badge-card${achievement.unlocked ? " is-unlocked" : ""}">
-                <div class="badge-icon">${escapeHtml(achievement.icon)}</div>
-                <div class="badge-copy">
-                  <strong>${escapeHtml(achievement.title)}</strong>
-                  <p>${escapeHtml(achievement.description)}</p>
-                  <div class="badge-progress" aria-hidden="true">
-                    <span style="width:${Math.round(achievement.progress * 100)}%"></span>
-                  </div>
-                  <small>${achievement.unlocked ? "UNLOCKED" : `${Math.min(achievement.current, achievement.goal)} / ${achievement.goal}`}</small>
-                </div>
-              </article>
-            `,
-          )
-          .join("")}
-      </div>
-    </section>
-
-    <section class="visited-section" aria-labelledby="visitedTitle">
-      <div class="badge-heading">
-        <div>
-          <p class="section-kicker">RECENT STAMPS</p>
-          <h3 id="visitedTitle">最近打卡</h3>
-        </div>
-      </div>
+    <section class="atlas-view" data-atlas-content>
       ${
-        visitedCities.length
-          ? `<div class="visited-list">
-              ${visitedCities
-                .slice(0, 8)
-                .map(({ city, details }) => {
-                  const attractionDone = (footprintData.attractions[city.id] || []).filter(
-                    (index) => index < city.attractions.length,
-                  ).length;
-                  const foodDone = (footprintData.foods[city.id] || []).filter(
-                    (index) => index < city.foods.length,
-                  ).length;
-                  return `
-                    <button class="visited-city" type="button" data-open-city="${city.id}">
-                      <span class="visited-city-name">${escapeHtml(city.name)}</span>
-                      <span class="visited-city-meta">${escapeHtml(city.region)} · ${formatVisitDate(details.visitedAt)}</span>
-                      <span class="visited-city-progress">${attractionDone}/${city.attractions.length} 景 · ${foodDone}/${city.foods.length} 食</span>
-                      <span aria-hidden="true">↗</span>
-                    </button>
-                  `;
-                })
-                .join("")}
-            </div>`
-          : `<div class="visited-empty">
-              <strong>还没有城市邮戳</strong>
-              <p>抽到一座城市后，在封面里点击“标记去过这座城市”。</p>
-            </div>`
+        activeFootprintView === "overview"
+          ? `
+            <section class="pass-overview" aria-label="旅行完成度">
+              <div class="pass-ring" style="--pass-progress:${stats.overall * 3.6}deg">
+                <div>
+                  <strong>${stats.overall}%</strong>
+                  <span>总完成度</span>
+                </div>
+              </div>
+              <div class="pass-copy">
+                <p>YOUR TRAVEL ATLAS</p>
+                <h3>${stats.cityCount ? `已经点亮 ${stats.cityCount} 个目的地` : "第一枚邮戳，等你出发"}</h3>
+                <span>目的地、景点与美食分别记录，进度只保存在当前浏览器。</span>
+              </div>
+            </section>
+            <div class="pass-stats">
+              <div><strong>${stats.cityCount}<small>/${stats.totalCities}</small></strong><span>目的地</span></div>
+              <div><strong>${stats.attractionCount}<small>/${stats.totalAttractions}</small></strong><span>景点</span></div>
+              <div><strong>${stats.foodCount}<small>/${stats.totalFoods}</small></strong><span>美食</span></div>
+              <div><strong>${stats.regionCount}<small>/7</small></strong><span>地区</span></div>
+            </div>
+            <section class="atlas-section">
+              <div class="atlas-section-heading">
+                <div><p class="section-kicker">REGIONAL PROGRESS</p><h3>七大地区进度</h3></div>
+              </div>
+              <div class="region-progress-grid">
+                ${regionSummaries
+                  .map(
+                    (item) => `
+                      <button class="region-progress-card${item.percent === 100 ? " is-complete" : ""}" type="button" data-atlas-region-shortcut="${item.region}">
+                        <span>${item.region}</span>
+                        <strong>${item.percent}%</strong>
+                        <div><i style="width:${item.percent}%"></i></div>
+                        <small>${item.visited}/${item.cityCount} 目的地 · ${item.attractionCount}/${item.totalAttractions} 景点 · ${item.foodCount}/${item.totalFoods} 美食</small>
+                      </button>
+                    `,
+                  )
+                  .join("")}
+              </div>
+            </section>
+            <section class="atlas-section">
+              <div class="atlas-section-heading">
+                <div><p class="section-kicker">RECENT STAMPS</p><h3>最近点亮</h3></div>
+                <span>${visitedCities.length} 个目的地</span>
+              </div>
+              ${
+                visitedCities.length
+                  ? `<div class="visited-list">
+                      ${visitedCities
+                        .slice(0, 8)
+                        .map(({ city, details }) => {
+                          const attractionDone = (footprintData.attractions[city.id] || []).filter(
+                            (index) => index < city.attractions.length,
+                          ).length;
+                          const foodDone = (footprintData.foods[city.id] || []).filter(
+                            (index) => index < city.foods.length,
+                          ).length;
+                          return `
+                            <button class="visited-city" type="button" data-open-city="${city.id}">
+                              <span class="visited-city-name">${escapeHtml(city.name)}</span>
+                              <span class="visited-city-meta">${escapeHtml(city.region)} · ${formatVisitDate(details.visitedAt)}</span>
+                              <span class="visited-city-progress">${attractionDone}/${city.attractions.length} 景 · ${foodDone}/${city.foods.length} 食</span>
+                              <span aria-hidden="true">↗</span>
+                            </button>
+                          `;
+                        })
+                        .join("")}
+                    </div>`
+                  : `<div class="visited-empty"><strong>还没有目的地邮戳</strong><p>抽到一个目的地后，在封面里点击“标记去过这里”。</p></div>`
+              }
+            </section>
+          `
+          : activeFootprintView === "regions"
+            ? `
+              <div class="atlas-toolbar">
+                <p>点击目的地卡片即可点亮或取消，右上角可以继续查看攻略。</p>
+                <span>${filteredCities.filter((city) => isVisited(city.id)).length}/${filteredCities.length} 已点亮</span>
+              </div>
+              <div class="atlas-city-grid">
+                ${filteredCities
+                  .map((city) => {
+                    const visited = isVisited(city.id);
+                    const attractionDone = (footprintData.attractions[city.id] || []).filter(
+                      (index) => index < city.attractions.length,
+                    ).length;
+                    const foodDone = (footprintData.foods[city.id] || []).filter(
+                      (index) => index < city.foods.length,
+                    ).length;
+                    return `
+                      <article class="atlas-city-card${visited ? " is-lit" : ""}">
+                        <button class="atlas-city-toggle" type="button" data-board-city="${city.id}" aria-pressed="${visited}" aria-label="${visited ? "取消" : "点亮"}${escapeHtml(city.name)}">
+                          <span class="atlas-city-photo" style="background-image:url('${city.photo}')"></span>
+                          <span class="atlas-city-body">
+                            <small>${escapeHtml(city.region)} · ${escapeHtml(city.province)}</small>
+                            <strong>${escapeHtml(city.name)}</strong>
+                            <span>${attractionDone}/${city.attractions.length} 景 · ${foodDone}/${city.foods.length} 食</span>
+                          </span>
+                          <span class="atlas-pin">${visited ? "✓" : "+"}</span>
+                        </button>
+                        <button class="atlas-open-city" type="button" data-open-city="${city.id}">查看攻略 ↗</button>
+                      </article>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            `
+            : activeFootprintView === "sights"
+              ? `
+                <div class="atlas-toolbar">
+                  <p>全部景点的旅行图鉴，点亮条件是你已经去过。</p>
+                  <span>${visibleSights.filter(({ city, index }) => isCollected("attractions", city.id, index)).length}/${visibleSights.length} 已点亮</span>
+                </div>
+                <div class="atlas-item-grid">
+                  ${visibleSights
+                    .map(({ city, attraction, index }) => {
+                      const lit = isCollected("attractions", city.id, index);
+                      return `
+                        <article class="atlas-item-card${lit ? " is-lit" : ""}">
+                          <div class="atlas-item-photo" style="background-image:url('${itemImage(city, "a", index)}');background-position:${20 + index * 15}% center">
+                            <span>${escapeHtml(city.name)}</span>
+                            <button class="atlas-state-button" type="button" data-board-track="attractions" data-board-city-id="${city.id}" data-board-index="${index}" aria-pressed="${lit}">${lit ? "✓ 去过" : "+ 打卡"}</button>
+                          </div>
+                          <div class="atlas-item-copy">
+                            <small>${escapeHtml(attraction.type)} · ${escapeHtml(attraction.duration)}</small>
+                            <h4>${escapeHtml(attraction.name)}</h4>
+                            <p>${escapeHtml(attraction.why)}</p>
+                          </div>
+                        </article>
+                      `;
+                    })
+                    .join("")}
+                </div>
+              `
+              : `
+                <div class="atlas-toolbar">
+                  <p>全部美食的味觉图鉴，吃过之后点亮卡片。</p>
+                  <span>${visibleFoods.filter(({ city, index }) => isCollected("foods", city.id, index)).length}/${visibleFoods.length} 已点亮</span>
+                </div>
+                <div class="atlas-item-grid food-atlas-grid">
+                  ${visibleFoods
+                    .map(({ city, food, index }) => {
+                      const lit = isCollected("foods", city.id, index);
+                      return `
+                        <article class="atlas-item-card food-atlas-card${lit ? " is-lit" : ""}">
+                          <div class="atlas-item-photo" style="background-image:url('${itemImage(city, "f", index)}');background-position:${30 + index * 12}% center">
+                            <span>${escapeHtml(city.name)}</span>
+                            <button class="atlas-state-button" type="button" data-board-track="foods" data-board-city-id="${city.id}" data-board-index="${index}" aria-pressed="${lit}">${lit ? "✓ 吃过" : "+ 吃过"}</button>
+                          </div>
+                          <div class="atlas-item-copy">
+                            <small>${escapeHtml(food.type)}</small>
+                            <h4>${escapeHtml(food.name)}</h4>
+                            <p>${escapeHtml(food.note)}</p>
+                          </div>
+                        </article>
+                      `;
+                    })
+                    .join("")}
+                </div>
+              `
       }
     </section>
   `;
@@ -562,7 +585,7 @@ function renderRegions() {
     .join("");
 
   const count = cityPool().length;
-  regionResult.textContent = `${activeRegion === "全国" ? "全国" : activeRegion} ${count} 城`;
+  regionResult.textContent = `${activeRegion === "全国" ? "全国" : activeRegion} ${count} 个目的地`;
   drawCard.dataset.pool = String(count);
 }
 
@@ -582,7 +605,7 @@ function updateDrawScreen(city, suffix = "") {
   drawCityName.textContent = city ? city.name : "未知目的地";
   drawCitySub.textContent = city
     ? `${city.region} · ${city.province}${suffix}`
-    : "36 座好城，等你翻牌";
+    : `${cities.length} 个目的地，等你翻牌`;
 }
 
 function chooseCity() {
@@ -597,7 +620,7 @@ function drawCity() {
 
   const pool = cityPool();
   if (!pool.length) {
-    showToast("这个区域暂时没有城市，换一个试试");
+    showToast("这个区域暂时没有目的地，换一个试试");
     return;
   }
 
@@ -629,11 +652,12 @@ function drawCity() {
 function finishDraw(city) {
   currentCityId = city.id;
   activeRouteIndex = 0;
+  activeCityView = "overview";
   saveState();
 
   isDrawing = false;
   drawButton.disabled = false;
-  drawButton.querySelector(".button-label").textContent = "再抽一座城市";
+  drawButton.querySelector(".button-label").textContent = "再抽一个目的地";
   drawCard.removeAttribute("aria-busy");
   drawCityName.classList.remove("is-rolling");
   document.body.classList.remove("is-drawing");
@@ -683,7 +707,7 @@ function renderCity(city) {
           aria-pressed="${isVisited(city.id)}"
         >
           <span class="visit-button-icon" aria-hidden="true">${isVisited(city.id) ? "✓" : "+"}</span>
-          <span class="visit-button-label">${isVisited(city.id) ? "已去过这座城市" : "标记去过这座城市"}</span>
+          <span class="visit-button-label">${isVisited(city.id) ? "已去过这里" : "标记去过这里"}</span>
         </button>
       </div>
       <div class="score-stamp" aria-label="编辑推荐指数 ${city.verdict.score} 分，满分 5 分">
@@ -731,12 +755,15 @@ function renderCity(city) {
         <article class="attraction-item">
           <div class="rank-number">${String(index + 1).padStart(2, "0")}</div>
           <div class="attraction-main">
-            <div class="attraction-label">
-              <span>${escapeHtml(attraction.type)}</span>
-              <span>建议 ${escapeHtml(attraction.duration)}</span>
+            <span class="attraction-thumb" style="background-image:url('${itemImage(city, "a", index)}');background-position:${20 + index * 15}% center" aria-hidden="true"></span>
+            <div class="attraction-content">
+              <div class="attraction-label">
+                <span>${escapeHtml(attraction.type)}</span>
+                <span>建议 ${escapeHtml(attraction.duration)}</span>
+              </div>
+              <h3>${escapeHtml(attraction.name)}</h3>
+              <p>${escapeHtml(attraction.why)}</p>
             </div>
-            <h3>${escapeHtml(attraction.name)}</h3>
-            <p>${escapeHtml(attraction.why)}</p>
           </div>
           <div class="attraction-action-stack">
             <div class="attraction-score">
@@ -768,6 +795,7 @@ function renderCity(city) {
     .map(
       (food, index) => `
         <article class="food-card${isCollected("foods", city.id, index) ? " is-checked" : ""}" data-number="${String(index + 1).padStart(2, "0")}">
+          <span class="food-photo" style="background-image:url('${itemImage(city, "f", index)}');background-position:${30 + index * 12}% center" aria-hidden="true"></span>
           <span class="food-type">${escapeHtml(food.type)}</span>
           <h3>${escapeHtml(food.name)}</h3>
           <p>${escapeHtml(food.note)}</p>
@@ -790,7 +818,21 @@ function renderCity(city) {
 
   tripTip.textContent = city.tip;
   document.title = `${city.name}旅行攻略｜下一站 · 上上签`;
+  setCityView(activeCityView);
   updateFootprintControls();
+}
+
+function setCityView(view) {
+  activeCityView = view;
+  cityViewTabs.querySelectorAll("[data-city-view]").forEach((button) => {
+    const isActive = button.dataset.cityView === view;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-selected", String(isActive));
+    button.tabIndex = isActive ? 0 : -1;
+  });
+  cityResult.querySelectorAll("[data-city-panel]").forEach((panel) => {
+    panel.hidden = panel.dataset.cityPanel !== view;
+  });
 }
 
 function renderRouteTabs(city) {
@@ -818,7 +860,7 @@ function renderRoute(city, index) {
     <article class="route-card">
       <div class="route-summary">
         <div>
-          <span class="route-summary-label">${escapeHtml(route.label)} / CITY ROUTE</span>
+          <span class="route-summary-label">${escapeHtml(route.label)} / PLACE ROUTE</span>
           <h3>${escapeHtml(route.title)}</h3>
           <p>${escapeHtml(route.summary)}</p>
         </div>
@@ -913,6 +955,28 @@ foodGrid.addEventListener("click", (event) => {
   toggleCollection(city, "foods", Number(button.dataset.trackIndex));
 });
 
+cityViewTabs.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-city-view]");
+  if (!button) return;
+  setCityView(button.dataset.cityView);
+  cityViewTabs.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth",
+    block: "start",
+  });
+});
+
+cityViewTabs.addEventListener("keydown", (event) => {
+  if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+  const views = ["overview", "sights", "routes", "foods"];
+  const direction = event.key === "ArrowRight" ? 1 : -1;
+  const currentIndex = views.indexOf(activeCityView);
+  const nextView = views[(currentIndex + direction + views.length) % views.length];
+  setCityView(nextView);
+  cityViewTabs.querySelector(`[data-city-view="${nextView}"]`)?.focus();
+});
+
 drawButton.addEventListener("click", drawCity);
 redrawButton.addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -950,17 +1014,63 @@ footprintSheet.addEventListener("click", (event) => {
   if (event.target === footprintSheet) closeFootprintPanel();
 });
 footprintContent.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-open-city]");
-  if (!button) return;
-  const city = cities.find((item) => item.id === button.dataset.openCity);
+  const viewButton = event.target.closest("[data-atlas-view]");
+  if (viewButton) {
+    activeFootprintView = viewButton.dataset.atlasView;
+    renderFootprintPanel();
+    return;
+  }
+
+  const regionButton = event.target.closest("[data-atlas-region]");
+  if (regionButton) {
+    activeBoardRegion = regionButton.dataset.atlasRegion;
+    if (activeFootprintView === "overview") activeFootprintView = "regions";
+    renderFootprintPanel();
+    return;
+  }
+
+  const regionShortcut = event.target.closest("[data-atlas-region-shortcut]");
+  if (regionShortcut) {
+    activeBoardRegion = regionShortcut.dataset.atlasRegionShortcut;
+    activeFootprintView = "regions";
+    renderFootprintPanel();
+    return;
+  }
+
+  const boardCityButton = event.target.closest("[data-board-city]");
+  if (boardCityButton) {
+    const city = cities.find((item) => item.id === boardCityButton.dataset.boardCity);
+    if (city) toggleCityVisit(city);
+    return;
+  }
+
+  const boardTrackButton = event.target.closest("[data-board-track]");
+  if (boardTrackButton) {
+    const city = cities.find(
+      (item) => item.id === boardTrackButton.dataset.boardCityId,
+    );
+    if (city) {
+      toggleCollection(
+        city,
+        boardTrackButton.dataset.boardTrack,
+        Number(boardTrackButton.dataset.boardIndex),
+      );
+    }
+    return;
+  }
+
+  const openButton = event.target.closest("[data-open-city]");
+  if (!openButton) return;
+  const city = cities.find((item) => item.id === openButton.dataset.openCity);
   if (!city) return;
 
   currentCityId = city.id;
   activeRouteIndex = 0;
+  activeCityView = "overview";
   saveState();
   closeFootprintPanel(false);
-  updateDrawScreen(city, " · 已打卡城市");
-  drawButton.querySelector(".button-label").textContent = "再抽一座城市";
+  updateDrawScreen(city, " · 已点亮目的地");
+  drawButton.querySelector(".button-label").textContent = "再抽一个目的地";
   renderCity(city);
   requestAnimationFrame(() => {
     cityResult.scrollIntoView({
@@ -1010,13 +1120,13 @@ if ("serviceWorker" in navigator) {
 renderRegions();
 updateInstallButton();
 updateFootprintControls();
-previousUnlocked = announceNewAchievements(null);
+document.querySelector("#totalDestinationCount").textContent = String(cities.length);
 
 if (currentCityId) {
   const savedCity = getCurrentCity();
   if (savedCity) {
     updateDrawScreen(savedCity, " · 上次抽中");
-    drawButton.querySelector(".button-label").textContent = "再抽一座城市";
+    drawButton.querySelector(".button-label").textContent = "再抽一个目的地";
     renderCity(savedCity);
   }
 }

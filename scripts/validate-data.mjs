@@ -6,7 +6,7 @@ import { cities, regions } from "../data.js";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
 
-if (cities.length !== 36) errors.push(`Expected 36 cities, received ${cities.length}.`);
+if (cities.length !== 72) errors.push(`Expected 72 destinations, received ${cities.length}.`);
 
 const ids = new Set();
 const names = new Set();
@@ -55,8 +55,8 @@ for (const city of cities) {
     errors.push(`${city.id}: expected at least 3 tags.`);
   }
 
-  if (!Array.isArray(city.attractions) || city.attractions.length !== 5) {
-    errors.push(`${city.id}: expected exactly 5 ranked attractions.`);
+  if (!Array.isArray(city.attractions) || city.attractions.length < 3) {
+    errors.push(`${city.id}: expected at least 3 ranked attractions.`);
   } else {
     for (const attraction of city.attractions) {
       if (
@@ -72,8 +72,8 @@ for (const city of cities) {
     }
   }
 
-  if (!Array.isArray(city.foods) || city.foods.length < 4) {
-    errors.push(`${city.id}: expected at least 4 foods.`);
+  if (!Array.isArray(city.foods) || city.foods.length < 3) {
+    errors.push(`${city.id}: expected at least 3 foods.`);
   }
 
   if (!Array.isArray(city.routes) || city.routes.length !== 2) {

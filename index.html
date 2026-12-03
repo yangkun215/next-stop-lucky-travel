@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#f2efe5" />
     <meta
       name="description"
-      content="下一站·上上签：随机抽取全国 36 座精选旅行城市，查看景点、线路和美食，并用旅行成就榜记录去过的城市。"
+      content="下一站·上上签：随机抽取全国 72 个精选旅行目的地，查看景点、线路和美食，并用旅行图鉴记录去过的目的地。"
     />
     <meta property="og:title" content="下一站 · 上上签" />
     <meta
       property="og:description"
-      content="别做攻略了，先抽一座城。随机发现旅行目的地，记录城市、景点和美食打卡。"
+      content="别做攻略了，先抽一个目的地。随机发现全国知名城市、县城、古镇与景区，记录景点和美食打卡。"
     />
     <meta property="og:type" content="website" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -21,7 +21,7 @@
     <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="./styles.css" />
-    <title>下一站 · 上上签｜随机旅行城市</title>
+    <title>下一站 · 上上签｜随机旅行目的地</title>
   </head>
   <body>
     <div class="page-noise" aria-hidden="true"></div>
@@ -37,8 +37,8 @@
 
       <div class="header-actions">
         <span class="city-counter">
-          <strong>36</strong>
-          <span>座精选城市<br />7 大区域</span>
+          <strong id="totalDestinationCount">72</strong>
+          <span>个精选目的地<br />7 大区域</span>
         </span>
         <button
           class="footprint-button"
@@ -64,17 +64,17 @@
           <p class="eyebrow"><span></span> RANDOM TRAVEL GENERATOR</p>
           <h1 id="heroTitle">
             今天，<br />
-            <span class="hero-highlight">去哪座城？</span>
+            <span class="hero-highlight">去哪一站？</span>
           </h1>
           <p class="hero-intro">
             不刷攻略，不纠结目的地。把下一段旅程交给一点随机，
-            抽中就走，顺便收获一份认真做完的城市攻略。
+            抽中就走，顺便收获一份认真做完的目的地攻略。
           </p>
 
           <div class="region-panel" aria-labelledby="regionLabel">
             <div class="region-heading">
               <span id="regionLabel">从哪里开始抽？</span>
-              <span class="region-result" id="regionResult">全国 36 城</span>
+              <span class="region-result" id="regionResult">全国 72 个目的地</span>
             </div>
             <div class="region-list" id="regionList" role="group" aria-label="选择抽取区域"></div>
           </div>
@@ -91,7 +91,7 @@
               <small>MY TRAVEL PASS</small>
               <strong>查看我的旅行成就</strong>
             </span>
-            <span class="hero-achievement-meta" id="heroFootprintMeta">0 座城市 · 12 枚徽章</span>
+            <span class="hero-achievement-meta" id="heroFootprintMeta">0 个目的地 · 全景旅行图鉴</span>
             <span class="hero-achievement-arrow" aria-hidden="true">↗</span>
           </button>
         </div>
@@ -101,25 +101,25 @@
           <div class="stage-doodle doodle-arrow" aria-hidden="true">↘</div>
           <div class="draw-card" id="drawCard">
             <div class="draw-card-top">
-              <span>DRAW A CITY</span>
-              <span>NO. 001–036</span>
+              <span>DRAW A PLACE</span>
+              <span>NO. 001–072</span>
             </div>
             <div class="draw-card-screen">
               <span class="screen-label">本次签面</span>
               <strong id="drawCityName">未知目的地</strong>
-              <span class="screen-sub" id="drawCitySub">36 座好城，等你翻牌</span>
+              <span class="screen-sub" id="drawCitySub">72 个目的地，等你翻牌</span>
             </div>
             <div class="draw-card-ticket" aria-hidden="true">
               <span></span><span></span><span></span><span></span><span></span>
             </div>
             <button class="draw-button" id="drawButton" type="button">
-              <span class="button-label">抽一座城市</span>
+              <span class="button-label">抽一个目的地</span>
               <span class="button-icon" aria-hidden="true">↗</span>
             </button>
             <p class="draw-note">同一区域连续抽取，不会马上重复</p>
           </div>
           <div class="sticker sticker-red">说走就走</div>
-          <div class="sticker sticker-lime">宝藏城市</div>
+          <div class="sticker sticker-lime">宝藏目的地</div>
         </div>
       </section>
 
@@ -135,8 +135,15 @@
       <section class="city-result" id="cityResult" aria-live="polite" hidden>
         <article class="city-hero" id="cityHero"></article>
 
+        <nav class="city-view-tabs" id="cityViewTabs" role="tablist" aria-label="目的地攻略模块">
+          <button class="city-view-tab is-active" id="tabOverview" type="button" role="tab" aria-selected="true" aria-controls="cityPanelOverview" data-city-view="overview">目的地概览</button>
+          <button class="city-view-tab" id="tabSights" type="button" role="tab" aria-selected="false" aria-controls="cityPanelSights" data-city-view="sights">景点必去</button>
+          <button class="city-view-tab" id="tabRoutes" type="button" role="tab" aria-selected="false" aria-controls="cityPanelRoutes" data-city-view="routes">旅行路线</button>
+          <button class="city-view-tab" id="tabFoods" type="button" role="tab" aria-selected="false" aria-controls="cityPanelFoods" data-city-view="foods">美食推荐</button>
+        </nav>
+
         <div class="city-content">
-          <section class="section verdict-section" aria-labelledby="verdictTitle">
+          <section class="section verdict-section" id="cityPanelOverview" role="tabpanel" aria-labelledby="tabOverview" data-city-panel="overview">
             <div class="section-heading">
               <p class="section-kicker">THE VERDICT</p>
               <h2 id="verdictTitle">到底值不值得去？</h2>
@@ -144,11 +151,11 @@
             <div id="verdictContent"></div>
           </section>
 
-          <section class="section attractions-section" aria-labelledby="attractionsTitle">
+          <section class="section attractions-section" id="cityPanelSights" role="tabpanel" aria-labelledby="tabSights" data-city-panel="sights" hidden>
             <div class="section-heading section-heading-row">
               <div>
-                <p class="section-kicker">EDITOR'S TOP 5</p>
-                <h2 id="attractionsTitle">先去这 5 个地方</h2>
+                <p class="section-kicker">EDITOR'S PICKS</p>
+                <h2 id="attractionsTitle">先去这些地方</h2>
               </div>
               <p class="ranking-note">
                 排名依据代表性、独特性、可游性和交通便利度，属于编辑推荐。
@@ -157,7 +164,7 @@
             <div class="attraction-list" id="attractionList"></div>
           </section>
 
-          <section class="section routes-section" aria-labelledby="routesTitle">
+          <section class="section routes-section" id="cityPanelRoutes" role="tabpanel" aria-labelledby="tabRoutes" data-city-panel="routes" hidden>
             <div class="section-heading section-heading-row">
               <div>
                 <p class="section-kicker">GOOD ROUTES</p>
@@ -168,7 +175,7 @@
             <div id="routeContent"></div>
           </section>
 
-          <section class="section food-section" aria-labelledby="foodTitle">
+          <section class="section food-section" id="cityPanelFoods" role="tabpanel" aria-labelledby="tabFoods" data-city-panel="foods" hidden>
             <div class="section-heading">
               <p class="section-kicker">EAT FIRST</p>
               <h2 id="foodTitle">到了，就要吃这些</h2>
@@ -183,7 +190,7 @@
               <p id="tripTip"></p>
             </div>
             <button class="redraw-button" id="redrawButton" type="button">
-              再抽一座
+              再抽一个
               <span aria-hidden="true">↻</span>
             </button>
           </section>
@@ -193,12 +200,12 @@
       <section class="empty-state" id="emptyState">
         <p class="empty-number">01</p>
         <div>
-          <p class="section-kicker">YOUR NEXT CITY</p>
-          <h2>每座好城，<br />都值得被随机撞见。</h2>
+          <p class="section-kicker">YOUR NEXT PLACE</p>
+          <h2>每个好地方，<br />都值得被随机撞见。</h2>
         </div>
         <p class="empty-copy">
-          首版精选 36 座城市：既有第一次来中国值得去的地标城市，
-          也有为一口美食、一条老街就值得专程出发的小目的地。
+          精选 72 个旅行目的地：既有第一次来中国值得去的地标城市，
+          也有平遥、宏村、婺源、阳朔这类为一街一景就值得专程出发的地方。
         </p>
       </section>
     </main>
@@ -208,7 +215,7 @@
         <span class="brand-mark">签</span>
         <strong>下一站 · 上上签</strong>
       </div>
-      <p>城市榜单为编辑主观推荐；营业时间、票价和交通请以出行当日官方信息为准。</p>
+      <p>目的地榜单为编辑主观推荐；营业时间、票价和交通请以出行当日官方信息为准。</p>
       <a href="./PHOTO_CREDITS.md">图片来源与说明 ↗</a>
     </footer>
 
@@ -237,7 +244,7 @@
         <header class="footprint-panel-header">
           <div>
             <p class="section-kicker">MY TRAVEL PASS</p>
-            <h2 id="footprintTitle">我的旅行成就</h2>
+            <h2 id="footprintTitle">我的旅行图鉴</h2>
           </div>
           <button class="footprint-close" id="footprintClose" type="button" aria-label="关闭旅行成就榜">×</button>
         </header>

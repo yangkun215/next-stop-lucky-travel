@@ -1,3 +1,5 @@
+import { moreDestinations } from "./more-destinations.js";
+
 export const regions = ["全国", "华北", "东北", "华东", "华中", "华南", "西南", "西北"];
 
 const t = (time, place, note) => ({ time, place, note });
@@ -5,7 +7,7 @@ const r = (label, title, summary, tip, stops) => ({ label, title, summary, tip, 
 const a = (name, type, score, duration, why) => ({ name, type, score, duration, why });
 const f = (name, type, note) => ({ name, type, note });
 
-export const cities = [
+const coreCities = [
   {
     id: "beijing",
     name: "北京",
@@ -2383,3 +2385,5 @@ export const cities = [
     tip: "乌鲁木齐适合作为新疆长线的第一站；先把博物馆逛透，再决定天山和南疆怎么走。",
   },
 ];
+
+export const cities = [...coreCities, ...moreDestinations];
