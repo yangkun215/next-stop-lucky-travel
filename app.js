@@ -1346,10 +1346,20 @@ window.addEventListener("appinstalled", () => {
 });
 
 if ("serviceWorker" in navigator) {
+  let isRefreshingForUpdate = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (isRefreshingForUpdate) return;
+    isRefreshingForUpdate = true;
+    window.location.reload();
+  });
+
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {
-      // Offline support is progressive and not required for the core experience.
-    });
+    navigator.serviceWorker
+      .register("./sw.js", { scope: "./" })
+      .then((registration) => registration.update())
+      .catch(() => {
+        // Offline support is progressive and not required for the core experience.
+      });
   });
 }
 

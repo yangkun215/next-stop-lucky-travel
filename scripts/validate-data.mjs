@@ -1,4 +1,4 @@
-import { access, readFile } from "node:fs/promises";
+import { access, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cities, regions } from "../data.js";
@@ -125,20 +125,34 @@ for (const city of cities) {
   }
 
   for (let index = 0; index < city.attractions.length; index += 1) {
+    const imagePath = path.resolve(
+      root,
+      "assets",
+      "items",
+      `${city.id}-a-${index + 1}.jpg`,
+    );
     try {
-      await access(
-        path.resolve(root, "assets", "items", `${city.id}-a-${index + 1}.jpg`),
-      );
+      const image = await stat(imagePath);
+      if (image.size < 2_000) {
+        errors.push(`${city.id}: attraction image ${index + 1} is suspiciously small.`);
+      }
     } catch {
       errors.push(`${city.id}: attraction image missing for index ${index}.`);
     }
   }
 
   for (let index = 0; index < city.foods.length; index += 1) {
+    const imagePath = path.resolve(
+      root,
+      "assets",
+      "items",
+      `${city.id}-f-${index + 1}.jpg`,
+    );
     try {
-      await access(
-        path.resolve(root, "assets", "items", `${city.id}-f-${index + 1}.jpg`),
-      );
+      const image = await stat(imagePath);
+      if (image.size < 2_000) {
+        errors.push(`${city.id}: food image ${index + 1} is suspiciously small.`);
+      }
     } catch {
       errors.push(`${city.id}: food image missing for index ${index}.`);
     }

@@ -369,8 +369,9 @@
     "query": "承德 承德凉粉 美食",
     "status": "ok",
     "filename": "chengde-f-1.jpg",
-    "source": "https://lizhicdn.search.qq.com/cdn/ybimages/9005/9005_2445a3f1f15fbb8615911ab91f012a9d/72c5b24d22ef8b9892fab41516d406d4.jpg",
-    "sourceTitle": "中国美食之河北承德特色凉粉"
+    "source": "https://p1.itc.cn/images01/20220416/a7e1e0c961dd4d97ab0891ff50172fe2.jpeg",
+    "sourceTitle": "承德凉粉（替换城市风光误配图）",
+    "replacementNote": "Optimized 2026-12-03; cropped to remove edge watermarks or restore broken assets."
   },
   {
     "cityId": "chengde",
@@ -424,8 +425,9 @@
     "query": "承德 山楂制品 美食",
     "status": "ok",
     "filename": "chengde-f-5.jpg",
-    "source": "https://lizhicdn.search.qq.com/cdn/ybimages/1004/1004_49f1a0367ccfe6897f3668aa3340714e/908f81a9e9383d83568b06be37c20b4c.jpg",
-    "sourceTitle": "百变山楂 | 山楂酱、山楂糕、果丹皮、山楂丝、山楂干、冰糖葫芦，看这一篇就够了……"
+    "source": "https://p5.ssl.qhimgs1.com/t0154a4ceaeaeb3837f.jpg",
+    "sourceTitle": "山楂卷（替换商品堆叠素材）",
+    "replacementNote": "Optimized 2026-12-03; cropped to remove edge watermarks or restore broken assets."
   },
   {
     "cityId": "harbin",
@@ -1007,8 +1009,9 @@
     "query": "杭州 中国茶叶博物馆 景点",
     "status": "ok",
     "filename": "hangzhou-a-4.jpg",
-    "source": "https://lizhicdn.search.qq.com/cdn/ybimages/9004/9004_e6e6dbfa54de72c1a2e0eec847765283_2/866ab0c8941de56192d25d5cb6303836.jpg",
-    "sourceTitle": "一杯茶中的江南诗意与千年风华——浙江绿茶地图|白茶|龙井茶|西湖龙井|开化龙顶_网易订阅"
+    "source": "https://www.iwenbo.fun/storage/museum/20201105/5fa405686140c.jpg",
+    "sourceTitle": "中国茶叶博物馆（替换 1×1 损坏图片）",
+    "replacementNote": "Optimized 2026-12-03; cropped to remove edge watermarks or restore broken assets."
   },
   {
     "cityId": "hangzhou",
@@ -1381,8 +1384,9 @@
     "query": "青岛 信号山公园 景点",
     "status": "ok",
     "filename": "qingdao-a-2.jpg",
-    "source": "https://lizhicdn.search.qq.com/cdn/ybimages/9005/9005_4b7a29d031c160274df0c71a9992ed5e/2d8bad78c43b3a70b0656d8d49c4eeec.jpg",
-    "sourceTitle": "2026青岛最新必去景点全攻略:红瓦碧海配海鲜啤酒!"
+    "source": "https://x0.ifengimg.com/ucms/2022_50/117C3528E16EAE069ADA2CB868A0B053DE5351D1_size316_w1000_h620.jpg",
+    "sourceTitle": "信号山俯瞰青岛（替换 1×1 损坏图片）",
+    "replacementNote": "Optimized 2026-12-03; cropped to remove edge watermarks or restore broken assets."
   },
   {
     "cityId": "qingdao",
@@ -2811,8 +2815,9 @@
     "query": "成都 担担面 美食",
     "status": "ok",
     "filename": "chengdu-f-2.jpg",
-    "source": "https://lizhicdn.search.qq.com/cdn/ybimages/9005/9005_2a0994ecd3e91fbe6d4711e84ad4fc41/9fc646574329a75d257a4fff3d49eeb5.jpg",
-    "sourceTitle": "味道超赞的速食美食集锦，你想要得极品速食都在这里"
+    "source": "https://i2.chuimg.com/9d03a650b82a4e99b15fa6519e952c24_1280w_711h.jpg?imageView2/2/w/660/interlace/1/q/90",
+    "sourceTitle": "担担面（替换文字海报素材）",
+    "replacementNote": "Optimized 2026-12-03; cropped to remove edge watermarks or restore broken assets."
   },
   {
     "cityId": "chengdu",
@@ -3350,8 +3355,9 @@
     "query": "西安 凉皮 美食",
     "status": "ok",
     "filename": "xian-f-2.jpg",
-    "source": "https://lizhicdn.search.qq.com/cdn/ybimages/9005/9005_b4d654d58b0f8a247372c608d5037dad/258c523f175137483ccab672391c7270.jpg",
-    "sourceTitle": "西安正宗凉皮的制作方法及香料水如何调配?"
+    "source": "https://lizhicdn.search.qq.com/cdn/ybimages/9005/9005_1616fdbc17f5f9b39b42f1d581f87d94/d99fdfb85e81a920dc25994b1033f371.jpg",
+    "sourceTitle": "酿皮类凉皮示意（替换 1×1 损坏图片）",
+    "replacementNote": "Optimized 2026-12-03; cropped to remove edge watermarks or restore broken assets."
   },
   {
     "cityId": "xian",
@@ -3493,8 +3499,9 @@
     "query": "兰州 甜醅 美食",
     "status": "ok",
     "filename": "lanzhou-f-3.jpg",
-    "source": "https://lizhicdn.search.qq.com/cdn/ybimages/9002/9002_abec8b7e3609cc24f4acf03eef608829_15/753843b74ffa7551d00acbf38f541dbf.jpg",
-    "sourceTitle": "淡季遊蘭州、敦煌遊詳細攻略！！（三）蘭州｜Trip.com 蘭州"
+    "source": "https://lizhicdn.search.qq.com/cdn/ybimages/9005/9005_79d0037f8eaf0b7935ad4c78e60470f6/18012d9b888f4813708c4893d7cac6b7.jpg",
+    "sourceTitle": "甜醅类甜品示意（替换 1×1 损坏图片）",
+    "replacementNote": "Optimized 2026-12-03; cropped to remove edge watermarks or restore broken assets."
   },
   {
     "cityId": "lanzhou",
@@ -4131,8 +4138,9 @@
     "query": "长白山 朝鲜族冷面 美食",
     "status": "ok",
     "filename": "changbaishan-f-1.jpg",
-    "source": "https://lizhicdn.search.qq.com/cdn/ybimages/9005/9005_ee189852e7be159dc0fca6e6b11cd951/ed3cf5577257fb3989c5d8c99719220d.jpg",
-    "sourceTitle": "走进朝鲜:智能手机可上网 姑娘爱看《红高粱》"
+    "source": "https://p3.ssl.qhimgs1.com/t04a6cb83c48a6301b3.jpg",
+    "sourceTitle": "朝鲜族冷面套餐（边缘水印已裁除）",
+    "replacementNote": "Optimized 2026-12-03; cropped to remove edge watermarks or restore broken assets."
   },
   {
     "cityId": "changbaishan",
@@ -4164,8 +4172,9 @@
     "query": "长白山 温泉煮鸡蛋 美食",
     "status": "ok",
     "filename": "changbaishan-f-2.jpg",
-    "source": "https://lizhicdn.search.qq.com/cdn/ybimages/9005/9005_1501ae86dacc64d2cfef8693a3665923/de864554f466d0100d8c2480f585bfd2.jpg",
-    "sourceTitle": "从“温泉煮蛋”到“天池雪糕”"
+    "source": "https://p1.itc.cn/images01/20220416/a7e1e0c961dd4d97ab0891ff50172fe2.jpeg",
+    "sourceTitle": "长白山温泉煮鸡蛋（底部水印已裁除）",
+    "replacementNote": "Optimized 2026-12-03; cropped to remove edge watermarks or restore broken assets."
   },
   {
     "cityId": "changbaishan",
@@ -7376,8 +7385,9 @@
     "query": "长春 锅包肉 美食",
     "status": "ok",
     "filename": "changchun-f-1.jpg",
-    "source": "https://lizhicdn.search.qq.com/cdn/ybimages/9005/9005_57f615c5f0a9f9c2675f6548122f3c96/be91a11e49752729a0591034390c4f45.jpg",
-    "sourceTitle": "长春富力万达文华酒店春季菜"
+    "source": "https://materials.cdn.bcebos.com/images/24456472/5aa091c52b3f98310eff03fd1f55642d.jpeg",
+    "sourceTitle": "锅包肉（替换餐厅横幅素材）",
+    "replacementNote": "Optimized 2026-12-03; cropped to remove edge watermarks or restore broken assets."
   },
   {
     "cityId": "changchun",
