@@ -20,6 +20,8 @@ const redrawButton = document.querySelector("#redrawButton");
 const emptyState = document.querySelector("#emptyState");
 const footprintButton = document.querySelector("#footprintButton");
 const footprintCount = document.querySelector("#footprintCount");
+const heroFootprintButton = document.querySelector("#heroFootprintButton");
+const heroFootprintMeta = document.querySelector("#heroFootprintMeta");
 const footprintSheet = document.querySelector("#footprintSheet");
 const footprintContent = document.querySelector("#footprintContent");
 const footprintClose = document.querySelector("#footprintClose");
@@ -39,6 +41,7 @@ let deferredInstallPrompt = null;
 let toastTimer = null;
 let previousUnlocked = null;
 let footprintData = readFootprints();
+let footprintReturnFocus = footprintButton;
 
 function readStorage() {
   try {
@@ -357,6 +360,7 @@ function announceNewAchievements(previous) {
 function updateFootprintControls() {
   const stats = getFootprintStats();
   footprintCount.textContent = String(stats.cityCount);
+  heroFootprintMeta.textContent = `${stats.cityCount} 座城市 · 12 枚徽章`;
   footprintButton.setAttribute(
     "aria-label",
     `我的旅行成就，已打卡 ${stats.cityCount} 座城市`,
@@ -508,7 +512,8 @@ function renderFootprintPanel() {
   `;
 }
 
-function openFootprintPanel() {
+function openFootprintPanel(trigger = footprintButton) {
+  footprintReturnFocus = trigger;
   renderFootprintPanel();
   footprintSheet.hidden = false;
   document.body.classList.add("is-sheet-open");
@@ -518,7 +523,7 @@ function openFootprintPanel() {
 function closeFootprintPanel(restoreFocus = true) {
   footprintSheet.hidden = true;
   document.body.classList.remove("is-sheet-open");
-  if (restoreFocus) footprintButton.focus();
+  if (restoreFocus) footprintReturnFocus.focus();
 }
 
 function randomIndex(length) {
@@ -938,7 +943,8 @@ routeTabs.addEventListener("keydown", (event) => {
 });
 
 installButton.addEventListener("click", openInstallHelp);
-footprintButton.addEventListener("click", openFootprintPanel);
+footprintButton.addEventListener("click", () => openFootprintPanel(footprintButton));
+heroFootprintButton.addEventListener("click", () => openFootprintPanel(heroFootprintButton));
 footprintClose.addEventListener("click", () => closeFootprintPanel());
 footprintSheet.addEventListener("click", (event) => {
   if (event.target === footprintSheet) closeFootprintPanel();
