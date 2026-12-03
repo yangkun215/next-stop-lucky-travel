@@ -1,4 +1,4 @@
-const CACHE_NAME = "next-stop-lucky-city-v6";
+const CACHE_NAME = "next-stop-lucky-city-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ const APP_SHELL = [
   "./app.js",
   "./data.js",
   "./more-destinations.js",
+  "./destination-history.js",
   "./item-images.js",
   "./manifest.webmanifest",
   "./assets/icons/icon.svg",

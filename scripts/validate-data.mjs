@@ -6,7 +6,7 @@ import { cities, regions } from "../data.js";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
 
-if (cities.length !== 72) errors.push(`Expected 72 destinations, received ${cities.length}.`);
+if (cities.length !== 83) errors.push(`Expected 83 destinations, received ${cities.length}.`);
 
 const ids = new Set();
 const names = new Set();
@@ -49,6 +49,10 @@ for (const city of cities) {
 
   if (!city.verdict || city.verdict.score < 1 || city.verdict.score > 5) {
     errors.push(`${city.id}: verdict score must be between 1 and 5.`);
+  }
+
+  if (typeof city.history !== "string" || city.history.length < 20) {
+    errors.push(`${city.id}: destination history is missing or too short.`);
   }
 
   if (!Array.isArray(city.tags) || city.tags.length < 3) {

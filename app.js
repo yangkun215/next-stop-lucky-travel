@@ -497,6 +497,7 @@ function renderFootprintPanel() {
                           <div class="atlas-item-copy">
                             <small>${escapeHtml(attraction.type)} · ${escapeHtml(attraction.duration)}</small>
                             <h4>${escapeHtml(attraction.name)}</h4>
+                            <span class="item-history-label">历史与看点</span>
                             <p>${escapeHtml(attraction.why)}</p>
                           </div>
                         </article>
@@ -524,6 +525,7 @@ function renderFootprintPanel() {
                           <div class="atlas-item-copy">
                             <small>${escapeHtml(food.type)}</small>
                             <h4>${escapeHtml(food.name)}</h4>
+                            <span class="item-history-label">风味与由来</span>
                             <p>${escapeHtml(food.note)}</p>
                           </div>
                         </article>
@@ -726,6 +728,14 @@ function renderCity(city) {
   imageProbe.src = city.photo;
 
   verdictContent.innerHTML = `
+    <section class="place-history-card">
+      <span class="place-history-icon">史</span>
+      <div>
+        <p class="section-kicker">HISTORY / 历史脉络</p>
+        <h3>${escapeHtml(city.name)}从哪里来</h3>
+        <p>${escapeHtml(city.history)}</p>
+      </div>
+    </section>
     <div class="verdict-panel">
       <div class="verdict-lead">
         <div>
@@ -764,7 +774,10 @@ function renderCity(city) {
                 <span>建议 ${escapeHtml(attraction.duration)}</span>
               </div>
               <h3>${escapeHtml(attraction.name)}</h3>
-              <p>${escapeHtml(attraction.why)}</p>
+              <div class="attraction-context">
+                <span>历史与看点</span>
+                <p>${escapeHtml(attraction.why)}</p>
+              </div>
             </div>
           </div>
           <div class="attraction-action-stack">
@@ -800,7 +813,10 @@ function renderCity(city) {
           <span class="food-photo" style="background-image:url('${itemImage(city, "f", index)}');background-position:${30 + index * 12}% center" aria-hidden="true"></span>
           <span class="food-type">${escapeHtml(food.type)}</span>
           <h3>${escapeHtml(food.name)}</h3>
-          <p>${escapeHtml(food.note)}</p>
+          <div class="food-context">
+            <span>风味与由来</span>
+            <p>${escapeHtml(food.note)}</p>
+          </div>
           <button
             class="collection-check food-check${isCollected("foods", city.id, index) ? " is-checked" : ""}"
             type="button"

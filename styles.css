@@ -954,6 +954,48 @@ main {
   box-shadow: var(--shadow);
 }
 
+.place-history-card {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 18px;
+  padding: 25px;
+  border: var(--line);
+  border-radius: 22px;
+  background: var(--yellow);
+}
+
+.place-history-icon {
+  display: grid;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  border: var(--line);
+  border-radius: 18px;
+  background: var(--white);
+  font-size: 27px;
+  font-weight: 950;
+  transform: rotate(-4deg);
+}
+
+.place-history-card .section-kicker {
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.place-history-card h3 {
+  margin: 0 0 8px;
+  font-size: 23px;
+  letter-spacing: -0.035em;
+}
+
+.place-history-card p:last-child {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
 .verdict-lead {
   display: flex;
   min-height: 330px;
@@ -1117,6 +1159,27 @@ main {
   color: #5b5850;
   font-size: 13px;
   line-height: 1.65;
+}
+
+.attraction-context,
+.food-context {
+  margin-top: 9px;
+}
+
+.attraction-context > span,
+.food-context > span,
+.item-history-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--red);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.attraction-context > p,
+.food-context > p {
+  margin: 0;
 }
 
 .attraction-score {
@@ -1931,6 +1994,10 @@ main {
   font-weight: 900;
 }
 
+.atlas-item-copy .item-history-label {
+  margin: 7px 0 3px;
+}
+
 .atlas-item-copy h4 {
   margin: 4px 0 6px;
   font-size: 15px;
@@ -2541,6 +2608,18 @@ main {
 
   .verdict-panel {
     grid-template-columns: 1fr;
+  }
+
+  .place-history-card {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 14px;
+    padding: 20px;
+  }
+
+  .place-history-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 22px;
   }
 
   .verdict-lead {

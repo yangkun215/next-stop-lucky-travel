@@ -1,4 +1,5 @@
 import { moreDestinations } from "./more-destinations.js";
+import { destinationHistory } from "./destination-history.js";
 
 export const regions = ["全国", "华北", "东北", "华东", "华中", "华南", "西南", "西北"];
 
@@ -2386,4 +2387,7 @@ const coreCities = [
   },
 ];
 
-export const cities = [...coreCities, ...moreDestinations];
+export const cities = [...coreCities, ...moreDestinations].map((city) => ({
+  ...city,
+  history: destinationHistory[city.id] || "",
+}));
